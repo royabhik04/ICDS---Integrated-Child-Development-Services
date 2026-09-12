@@ -1,0 +1,80 @@
+{% extends 'public_base.html' %}
+
+{% block title %}Food Nutrient Explorer | ICDS 2.0{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Food Composition & Nutrient Explorer</h2>
+            <p class="text-muted small mb-0">Browse verified nutritional parameters per standard 100g edible portion (ICMR-NIN IFCT standards).</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'food_compare' %}" class="btn btn-outline-primary btn-sm rounded-pill">
+                <i class="bi bi-layout-split me-1"></i>Compare 2–3 Foods
+            </a>
+            <a href="{% url 'meal_builder' %}" class="btn btn-warning btn-sm rounded-pill fw-bold">
+                <i class="bi bi-pie-chart-fill me-1"></i>Meal Builder
+            </a>
+        </div>
+    </div>
+
+    <!-- Search & Category Filter Toolbar -->
+    <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                    <input type="text" name="q" class="form-control" placeholder="Search food name (e.g. Ragi, Moringa, Egg, Banana)..." value="{{ search_query }}">
+                </div>
+            </div>
+            <div class="col-md-5">
+                <select name="category" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Food Groups & Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.code }}" {% if selected_category == cat.code %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100 fw-semibold">Search</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Food Cards Grid -->
+    <div class="row g-4">
+        {% for food in foods %}
+        <div class="col-md-6 col-lg-3">
+            <div class="food-card">
+                <div class="food-card-header">
+                    <div class="food-card-icon"><i class="bi {{ food.category.icon_class|default:'bi-egg-fried' }}"></i></div>
+                    <div>
+                        <h6 class="fw-bold mb-0 text-truncate" style="max-width: 160px;">{{ food.name }}</h6>
+                        <small class="text-muted">{{ food.category.name }}</small>
+                    </div>
+                </div>
+                <div class="food-card-body">
+                    <div class="nutrient-pill"><span>Energy:</span><b>{{ food.calories_kcal }} kcal</b></div>
+                    <div class="nutrient-pill"><span>Protein:</span><b class="text-primary">{{ food.protein_g }} g</b></div>
+                    <div class="nutrient-pill"><span>Iron:</span><b class="text-danger">{{ food.iron_mg }} mg</b></div>
+                    <div class="nutrient-pill"><span>Calcium:</span><b class="text-success">{{ food.calcium_mg }} mg</b></div>
+                    <div class="nutrient-pill"><span>Vitamin C:</span><b class="text-warning">{{ food.vitamin_c_mg }} mg</b></div>
+                </div>
+                <div class="p-3 bg-light border-top text-center">
+                    <a href="{% url 'food_detail' food.id %}" class="btn btn-sm btn-light border w-100">
+                        Nutritional Details &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5 text-muted">
+            <i class="bi bi-search fs-1 d-block mb-2"></i>
+            <h5>No food items found</h5>
+            <p class="small">Try a different search term or category filter.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ centre.name }} | Centre Profile | ICDS 2.0{% endblock %}
+{% block page_heading %}{{ centre.name }} ({{ centre.centre_code }}){% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Centre Details & Infrastructure Card -->
+    <div class="col-lg-8">
+        <div class="content-card mb-4">
+            <div class="content-card-header">
+                <h5 class="content-card-title"><i class="bi bi-info-circle-fill text-primary"></i>Infrastructure & Amenities Checklist</h5>
+                <span class="badge {% if centre.status == 'ACTIVE' %}bg-success{% else %}bg-secondary{% endif %}">{{ centre.get_status_display }}</span>
+            </div>
+            <div class="content-card-body">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Location Hierarchy</small>
+                        <span class="fw-medium">{{ centre.sector.name }} Sector &bull; {{ centre.sector.block.name }} Block &bull; {{ centre.sector.block.district.name }}</span>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Full Address</small>
+                        <span>{{ centre.address }} (PIN: {{ centre.pincode|default:'N/A' }})</span>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Building Structure</small>
+                        <span class="fw-medium">{{ centre.get_building_status_display }}</span>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Capacity & Contact</small>
+                        <span>{{ centre.capacity }} Beneficiaries &bull; Tel: {{ centre.contact_number|default:'N/A' }}</span>
+                    </div>
+                </div>
+
+                <h6 class="fw-bold mb-3"><i class="bi bi-check2-square text-success me-1"></i>Mandatory Facilities Audit</h6>
+                <div class="row g-2">
+                    <div class="col-md-4 col-6">
+                        <div class="p-2 border rounded d-flex align-items-center gap-2 {% if centre.water_available %}bg-success-subtle border-success-subtle{% else %}bg-danger-subtle border-danger-subtle{% endif %}">
+                            <i class="bi {% if centre.water_available %}bi-check-circle-fill text-success{% else %}bi-x-circle-fill text-danger{% endif %}"></i>
+                            <span class="small fw-medium">Safe Water</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-6">
+                        <div class="p-2 border rounded d-flex align-items-center gap-2 {% if centre.electricity_available %}bg-success-subtle border-success-subtle{% else %}bg-danger-subtle border-danger-subtle{% endif %}">
+                            <i class="bi {% if centre.electricity_available %}bi-check-circle-fill text-success{% else %}bi-x-circle-fill text-danger{% endif %}"></i>
+                            <span class="small fw-medium">Electricity</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-6">
+                        <div class="p-2 border rounded d-flex align-items-center gap-2 {% if centre.toilet_available %}bg-success-subtle border-success-subtle{% else %}bg-danger-subtle border-danger-subtle{% endif %}">
+                            <i class="bi {% if centre.toilet_available %}bi-check-circle-fill text-success{% else %}bi-x-circle-fill text-danger{% endif %}"></i>
+                            <span class="small fw-medium">Toilet Facility</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-6">
+                        <div class="p-2 border rounded d-flex align-items-center gap-2 {% if centre.kitchen_available %}bg-success-subtle border-success-subtle{% else %}bg-danger-subtle border-danger-subtle{% endif %}">
+                            <i class="bi {% if centre.kitchen_available %}bi-check-circle-fill text-success{% else %}bi-x-circle-fill text-danger{% endif %}"></i>
+                            <span class="small fw-medium">Kitchen Shed</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-6">
+                        <div class="p-2 border rounded d-flex align-items-center gap-2 {% if centre.weighing_scale_available %}bg-success-subtle border-success-subtle{% else %}bg-danger-subtle border-danger-subtle{% endif %}">
+                            <i class="bi {% if centre.weighing_scale_available %}bi-check-circle-fill text-success{% else %}bi-x-circle-fill text-danger{% endif %}"></i>
+                            <span class="small fw-medium">Weighing Scale</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-6">
+                        <div class="p-2 border rounded d-flex align-items-center gap-2 {% if centre.infantometer_available %}bg-success-subtle border-success-subtle{% else %}bg-danger-subtle border-danger-subtle{% endif %}">
+                            <i class="bi {% if centre.infantometer_available %}bi-check-circle-fill text-success{% else %}bi-x-circle-fill text-danger{% endif %}"></i>
+                            <span class="small fw-medium">Infantometer</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Centre Performance & Staff Summary -->
+    <div class="col-lg-4">
+        <!-- Beneficiary Breakdown Card -->
+        <div class="content-card mb-4">
+            <div class="content-card-header">
+                <h5 class="content-card-title"><i class="bi bi-people-fill text-primary"></i>Enrolled Beneficiaries</h5>
+                <span class="badge bg-primary rounded-pill">{{ beneficiaries_count }}</span>
+            </div>
+            <div class="content-card-body p-0">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-emoji-smile-fill text-primary me-2"></i>Children (0–6 Years)</span>
+                        <span class="fw-bold">{{ children_count }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-gender-female text-danger me-2"></i>Pregnant Women</span>
+                        <span class="fw-bold">{{ pregnant_count }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-heart-fill text-warning me-2"></i>Lactating Mothers</span>
+                        <span class="fw-bold">{{ lactating_count }}</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-footer bg-light p-3 text-center border-0">
+                <a href="{% url 'beneficiary_list' %}?centre={{ centre.id }}" class="btn btn-sm btn-outline-primary w-100">
+                    View Enrolled Roster &rarr;
+                </a>
+            </div>
+        </div>
+
+        <!-- Assigned Staff Card -->
+        <div class="content-card mb-4">
+            <div class="content-card-header">
+                <h5 class="content-card-title"><i class="bi bi-person-badge-fill text-primary"></i>Assigned Anganwadi Staff</h5>
+            </div>
+            <div class="content-card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for worker in assigned_workers %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-bold">{{ worker.get_full_name|default:worker.username }}</div>
+                            <small class="text-muted">{{ worker.get_role_display }}</small>
+                        </div>
+                        <span class="badge bg-light text-dark border">{{ worker.mobile|default:'No Phone' }}</span>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item text-muted text-center py-3">No active staff assigned to this centre.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

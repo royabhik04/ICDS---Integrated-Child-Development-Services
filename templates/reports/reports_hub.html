@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports & Analytics Hub | ICDS 2.0{% endblock %}
+{% block page_heading %}Reports & Data Export Hub{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <!-- Report Card 1: Beneficiary Master Export -->
+    <div class="col-md-6 col-lg-4">
+        <div class="content-card h-100 mb-0">
+            <div class="content-card-body p-4 text-center">
+                <div class="sidebar-brand-icon mx-auto mb-3" style="width: 54px; height: 54px; background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                    <i class="bi bi-file-earmark-excel-fill text-white fs-4"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Beneficiary Master Register</h5>
+                <p class="text-muted small mb-4">Export complete roster of active beneficiaries, children, and pregnant mothers with demographics to formatted Excel.</p>
+                <a href="{% url 'export_beneficiaries_excel' %}" class="btn btn-success w-100">
+                    <i class="bi bi-download me-1"></i>Download Excel (.xlsx)
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Card 2: Centre Scorecard PDF -->
+    <div class="col-md-6 col-lg-4">
+        <div class="content-card h-100 mb-0">
+            <div class="content-card-body p-4 text-center">
+                <div class="sidebar-brand-icon mx-auto mb-3" style="width: 54px; height: 54px; background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);">
+                    <i class="bi bi-file-earmark-pdf-fill text-white fs-4"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Centre CPI Performance PDF</h5>
+                <p class="text-muted small mb-4">Generate official printable monthly Performance & Data Quality scorecards for any Anganwadi Centre.</p>
+                <div class="dropdown">
+                    <button class="btn btn-danger dropdown-toggle w-100" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-printer me-1"></i>Select Centre & Export
+                    </button>
+                    <ul class="dropdown-menu w-100 shadow-sm" style="max-height: 250px; overflow-y: auto;">
+                        {% for c in centres %}
+                        <li><a class="dropdown-item" href="{% url 'export_centre_cpi_pdf' c.id %}">{{ c.centre_code }} - {{ c.name }}</a></li>
+                        {% empty %}
+                        <li><span class="dropdown-item text-muted">No centres in scope</span></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Card 3: Growth & Clinical Summary -->
+    <div class="col-md-6 col-lg-4">
+        <div class="content-card h-100 mb-0">
+            <div class="content-card-body p-4 text-center">
+                <div class="sidebar-brand-icon mx-auto mb-3" style="width: 54px; height: 54px; background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);">
+                    <i class="bi bi-graph-up-arrow text-white fs-4"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Growth & Malnutrition Audit</h5>
+                <p class="text-muted small mb-4">Filterable view of all SAM, MAM, Stunting, and Wasting cases across sectors with WHO Z-scores.</p>
+                <a href="{% url 'growth_list' %}" class="btn btn-primary w-100">
+                    <i class="bi bi-arrow-right-circle me-1"></i>Open Growth Audit
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

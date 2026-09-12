@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Anganwadi Centres Directory | ICDS 2.0{% endblock %}
+{% block page_heading %}Anganwadi Centres (AWC) Directory{% endblock %}
+
+{% block content %}
+<div class="content-card">
+    <div class="content-card-header flex-wrap gap-2">
+        <h5 class="content-card-title"><i class="bi bi-building text-primary"></i>Operational Anganwadi Centres</h5>
+        <form method="get" class="d-flex gap-2">
+            <input type="text" name="q" class="form-control form-control-sm" placeholder="Search centre code or name..." value="{{ search_query }}">
+            <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-search"></i></button>
+        </form>
+    </div>
+    <div class="content-card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-custom">
+                <thead>
+                    <tr>
+                        <th>Centre Code</th>
+                        <th>Centre Name</th>
+                        <th>Sector / Block / District</th>
+                        <th>Building Type</th>
+                        <th>Amenities Score</th>
+                        <th>GPS Status</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for centre in centres %}
+                    <tr>
+                        <td><span class="badge bg-light text-dark border">{{ centre.centre_code }}</span></td>
+                        <td>
+                            <div class="fw-bold">{{ centre.name }}</div>
+                            <small class="text-muted"><i class="bi bi-people me-1"></i>Cap: {{ centre.capacity }}</small>
+                        </td>
+                        <td>
+                            <div class="small fw-medium">{{ centre.sector.name }}</div>
+                            <small class="text-muted">{{ centre.sector.block.name }}, {{ centre.sector.block.district.name }}</small>
+                        </td>
+                        <td><small>{{ centre.get_building_status_display }}</small></td>
+                        <td>
+                            <div class="progress" style="height: 6px; width: 80px;">
+                                <div class="progress-bar {% if centre.infrastructure_score_percentage >= 80 %}bg-success{% elif centre.infrastructure_score_percentage >= 50 %}bg-warning{% else %}bg-danger{% endif %}" style="width: {{ centre.infrastructure_score_percentage }}%;"></div>
+                            </div>
+                            <small class="fw-semibold">{{ centre.infrastructure_score_percentage }}%</small>
+                        </td>
+                        <td>
+                            {% if centre.latitude and centre.longitude %}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-geo-alt-fill me-1"></i>Mapped</span>
+                            {% else %}
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Unmapped</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge {% if centre.status == 'ACTIVE' %}bg-success{% else %}bg-secondary{% endif %}">
+                                {{ centre.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'centre_detail' centre.id %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye-fill me-1"></i>View
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">No Anganwadi Centres found matching criteria.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

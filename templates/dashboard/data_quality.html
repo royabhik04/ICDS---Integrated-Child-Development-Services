@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Data Quality & Integrity Audit | ICDS 2.0{% endblock %}
+{% block page_heading %}Data Quality & Integrity Monitoring Subsystem{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-12">
+        <div class="content-card">
+            <div class="content-card-header">
+                <h5 class="content-card-title"><i class="bi bi-shield-check text-success"></i>Anganwadi Data Integrity & Completeness Audit</h5>
+            </div>
+            <div class="content-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-custom">
+                        <thead>
+                            <tr>
+                                <th>Centre</th>
+                                <th>Profile Completeness (25%)</th>
+                                <th>Growth Timeliness (25%)</th>
+                                <th>Immunization Freshness (20%)</th>
+                                <th>GIS Accuracy (10%)</th>
+                                <th>Duplicate Score (10%)</th>
+                                <th>Data Quality Score</th>
+                                <th>Detected Integrity Issues</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in dq_reports %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">{{ item.centre.name }}</div>
+                                    <small class="text-muted">{{ item.centre.centre_code }}</small>
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 6px;">
+                                        <div class="progress-bar bg-primary" style="width: {{ item.report.profile_completeness }}%;"></div>
+                                    </div>
+                                    <small class="fw-semibold">{{ item.report.profile_completeness }}%</small>
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 6px;">
+                                        <div class="progress-bar bg-warning" style="width: {{ item.report.growth_timeliness }}%;"></div>
+                                    </div>
+                                    <small class="fw-semibold">{{ item.report.growth_timeliness }}%</small>
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 6px;">
+                                        <div class="progress-bar bg-purple" style="width: {{ item.report.immunization_freshness }}%;"></div>
+                                    </div>
+                                    <small class="fw-semibold">{{ item.report.immunization_freshness }}%</small>
+                                </td>
+                                <td>
+                                    {% if item.report.gis_accuracy == 100.0 %}
+                                    <span class="badge bg-success">Verified GPS</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Missing GPS</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small class="fw-semibold">{{ item.report.duplicate_index }}%</small>
+                                </td>
+                                <td>
+                                    <span class="fw-bold fs-6 {% if item.report.composite_score >= 85 %}text-success{% elif item.report.composite_score >= 70 %}text-warning{% else %}text-danger{% endif %}">
+                                        {{ item.report.composite_score }}%
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if item.report.issues %}
+                                    <ul class="list-unstyled mb-0 small text-danger">
+                                        {% for issue in item.report.issues %}
+                                        <li><i class="bi bi-exclamation-circle me-1"></i>{{ issue }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                    {% else %}
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                        <i class="bi bi-check2-circle me-1"></i>Clean Record
+                                    </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="8" class="text-center py-4 text-muted">No centre data available for audit.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

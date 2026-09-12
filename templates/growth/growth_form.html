@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Record Child Growth Measurement | ICDS 2.0{% endblock %}
+{% block page_heading %}Record Child Growth Measurement{% endblock %}
+
+{% block content %}
+<div class="content-card" style="max-width: 800px; margin: 0 auto;">
+    <div class="content-card-header">
+        <h5 class="content-card-title"><i class="bi bi-graph-up-arrow text-primary"></i>Anthropometric Measurement Entry</h5>
+        <a href="{% url 'growth_list' %}" class="btn btn-sm btn-outline-secondary">Cancel</a>
+    </div>
+    <div class="content-card-body p-4">
+        <form method="post">
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-md-12">
+                    <label class="form-label small fw-semibold">Select Child Beneficiary <span class="text-danger">*</span></label>
+                    <select name="child" class="form-select" required>
+                        <option value="">-- Choose Child --</option>
+                        {% for ch in children %}
+                        <option value="{{ ch.id }}" {% if selected_child and selected_child.id == ch.id %}selected{% endif %}>
+                            {{ ch.beneficiary.beneficiary_code }} - {{ ch.beneficiary.full_name }} (DOB: {{ ch.beneficiary.date_of_birth|date:"d-M-Y" }}, {{ ch.beneficiary.centre.name }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Measurement Date <span class="text-danger">*</span></label>
+                    <input type="date" name="measurement_date" class="form-control" value="{% now 'Y-m-d' %}" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Weight in Kilograms (kg) <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <input type="number" step="0.01" name="weight_kg" class="form-control" required placeholder="e.g. 10.45">
+                        <span class="input-group-text">kg</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Height / Length in Centimeters (cm) <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <input type="number" step="0.1" name="height_cm" class="form-control" required placeholder="e.g. 84.5">
+                        <span class="input-group-text">cm</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Mid-Upper Arm Circumference (MUAC in mm)</label>
+                    <div class="input-group">
+                        <input type="number" step="0.1" name="muac_mm" class="form-control" placeholder="e.g. 125.0 (<115mm = SAM)">
+                        <span class="input-group-text">mm</span>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-check p-3 bg-light rounded border">
+                        <input class="form-check-input" type="checkbox" name="bilateral_edema" id="edemaCheck">
+                        <label class="form-check-label fw-bold text-danger" for="edemaCheck">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>Bilateral Pitting Edema Present (Nutritional Emergency / Clinical SAM)
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Clinical Observations & Remarks</label>
+                    <textarea name="remarks" class="form-control" rows="2" placeholder="Appetite, activity level, recent illness notes..."></textarea>
+                </div>
+            </div>
+
+            <div class="text-end border-top pt-3 mt-4">
+                <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold">
+                    <i class="bi bi-cpu-fill me-1"></i>Calculate WHO Z-Scores & Save
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

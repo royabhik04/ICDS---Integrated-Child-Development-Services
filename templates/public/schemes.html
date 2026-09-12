@@ -1,0 +1,39 @@
+{% extends 'public_base.html' %}
+
+{% block title %}Government Welfare Schemes | ICDS 2.0{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center max-w-700 mx-auto mb-5">
+        <span class="badge bg-primary px-3 py-2 rounded-pill fw-bold mb-2">Maternal & Child Welfare</span>
+        <h2 class="fw-bold mb-2">Government Schemes & Direct Benefits</h2>
+        <p class="text-muted">Financial assistance, nutrition supplements, and institutional delivery incentives.</p>
+    </div>
+
+    <div class="row g-4">
+        {% for scheme in schemes %}
+        <div class="col-md-6">
+            <div class="content-card h-100 mb-0">
+                <div class="content-card-header bg-primary text-white">
+                    <h5 class="content-card-title text-white mb-0">{{ scheme.name }} ({{ scheme.code }})</h5>
+                    {% if scheme.financial_benefit_amount > 0 %}
+                    <span class="badge bg-warning text-dark fw-bold">₹{{ scheme.financial_benefit_amount }} Cash Benefit</span>
+                    {% endif %}
+                </div>
+                <div class="content-card-body p-4">
+                    <h6 class="fw-bold text-secondary small text-uppercase mb-2">Description</h6>
+                    <p class="small text-muted mb-3">{{ scheme.description }}</p>
+
+                    <h6 class="fw-bold text-secondary small text-uppercase mb-2">Eligibility Criteria</h6>
+                    <p class="small text-muted mb-0">{{ scheme.eligibility_criteria }}</p>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5 text-muted">
+            <p>No welfare schemes listed at this time.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

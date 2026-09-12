@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}Case {{ case.case_code }} | Follow-up & Action | ICDS 2.0{% endblock %}
+{% block page_heading %}Follow-up Case: {{ case.case_code }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Left Column: Case Overview & Beneficiary Details -->
+    <div class="col-lg-6">
+        <div class="content-card mb-4">
+            <div class="content-card-header">
+                <h5 class="content-card-title"><i class="bi bi-person-lines-fill text-primary"></i>Beneficiary & Risk Trigger</h5>
+                <span class="badge {% if case.priority == 'CRITICAL' %}bg-danger{% elif case.priority == 'HIGH' %}bg-warning text-dark{% else %}bg-info text-dark{% endif %}">{{ case.get_priority_display }}</span>
+            </div>
+            <div class="content-card-body">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="user-avatar" style="width: 48px; height: 48px; font-size: 1.25rem;">
+                        {{ case.beneficiary.first_name|slice:":1"|upper }}
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-0">{{ case.beneficiary.full_name }}</h5>
+                        <small class="text-muted">{{ case.beneficiary.beneficiary_code }} &bull; {{ case.beneficiary.get_category_display }}</small>
+                    </div>
+                </div>
+
+                <div class="bg-light p-3 rounded-3 mb-3 border">
+                    <small class="text-muted d-block fw-bold text-uppercase mb-1">Reason for Follow-up Case</small>
+                    <p class="mb-0 text-dark">{{ case.reason }}</p>
+                </div>
+
+                <div class="row g-2 small">
+                    <div class="col-6"><span>Target Due Date: <b>{{ case.target_date|date:"d-M-Y" }}</b></span></div>
+                    <div class="col-6"><span>Anganwadi Centre: <b>{{ case.centre.name }}</b></span></div>
+                    <div class="col-6"><span>Assigned Worker: <b>{{ case.assigned_to.get_full_name|default:'AWW / Supervisor' }}</b></span></div>
+                    <div class="col-6">
+                        <span>Status: 
+                            <span class="badge {% if case.status == 'VERIFIED_RESOLVED' %}bg-success{% elif case.status == 'VISIT_COMPLETED' %}bg-info text-dark{% else %}bg-secondary{% endif %}">
+                                {{ case.get_status_display }}
+                            </span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Outcome Evaluations History -->
+        <div class="content-card">
+            <div class="content-card-header">
+                <h5 class="content-card-title"><i class="bi bi-trophy-fill text-success"></i>Measured Clinical Outcomes</h5>
+            </div>
+            <div class="content-card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for out in outcome_records %}
+                    <li class="list-group-item p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold">{{ out.get_outcome_status_display }}</span>
+                            <small class="text-muted">{{ out.outcome_evaluation_date|date:"d-M-Y" }}</small>
+                        </div>
+                        <div class="small text-secondary mb-1"><b>Baseline:</b> {{ out.initial_condition }}</div>
+                        <div class="small text-secondary mb-1"><b>Current:</b> {{ out.current_condition }}</div>
+                        <div class="badge bg-success-subtle text-success">Delta Change: {{ out.metric_delta }}</div>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item text-muted text-center py-3">No outcome evaluations logged yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Action Taken & Supervisor Sign-off Forms -->
+    <div class="col-lg-6">
+        <!-- Form 1: Record Action Taken -->
+        <div class="content-card mb-4">
+            <div class="content-card-header">
+                <h5 class="content-card-title"><i class="bi bi-pencil-square text-primary"></i>1. Record Field Action Taken (AWW / Worker)</h5>
+            </div>
+            <div class="content-card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="form_action" value="record_action">
+                    
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Intervention / Action Type</label>
+                        <select name="intervention_type" class="form-select">
+                            {% for iv_val, iv_label in intervention_choices %}
+                            <option value="{{ iv_val }}" {% if case.intervention_type == iv_val %}selected{% endif %}>{{ iv_label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Action Taken & Counseling Notes</label>
+                        <textarea name="action_taken_summary" class="form-control" rows="3" required placeholder="Describe home visit, nutritional advice provided, supplements given, or medical referral...">{{ case.action_taken_summary }}</textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-check-circle me-1"></i>Save Field Action & Mark Visit Completed
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Form 2: Supervisor Verification & Resolution -->
+        <div class="content-card">
+            <div class="content-card-header">
+                <h5 class="content-card-title"><i class="bi bi-shield-check text-success"></i>2. Supervisor Inspection & Sign-off</h5>
+            </div>
+            <div class="content-card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="form_action" value="verify_resolve">
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Supervisor Inspection Remarks</label>
+                        <textarea name="verification_remarks" class="form-control" rows="2" placeholder="Confirm home visit conducted and condition verified...">{{ case.remarks }}</textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100" {% if case.status == 'VERIFIED_RESOLVED' %}disabled{% endif %}>
+                        <i class="bi bi-award-fill me-1"></i>
+                        {% if case.status == 'VERIFIED_RESOLVED' %}Officially Verified & Closed{% else %}Verify Action & Close Follow-up Case{% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

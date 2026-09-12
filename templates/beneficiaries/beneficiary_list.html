@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Beneficiary Master Roster | ICDS 2.0{% endblock %}
+{% block page_heading %}Beneficiary Master Management{% endblock %}
+
+{% block content %}
+<div class="content-card">
+    <div class="content-card-header flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <h5 class="content-card-title mb-0"><i class="bi bi-people-fill text-primary"></i>Registered Beneficiaries</h5>
+            <a href="{% url 'beneficiary_create' %}" class="btn btn-sm btn-primary">
+                <i class="bi bi-person-plus-fill me-1"></i>Register New Beneficiary
+            </a>
+            <a href="{% url 'export_beneficiaries_excel' %}" class="btn btn-sm btn-outline-success">
+                <i class="bi bi-file-earmark-excel me-1"></i>Export Excel
+            </a>
+        </div>
+
+        <!-- Filter Form -->
+        <form method="get" class="d-flex flex-wrap gap-2">
+            <select name="category" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
+                <option value="">All Categories</option>
+                {% for cat_val, cat_label in categories %}
+                <option value="{{ cat_val }}" {% if selected_category == cat_val %}selected{% endif %}>{{ cat_label }}</option>
+                {% endfor %}
+            </select>
+
+            <select name="centre" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
+                <option value="">All Centres</option>
+                {% for c in centres %}
+                <option value="{{ c.id }}" {% if selected_centre == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+
+            <div class="input-group input-group-sm" style="width: 220px;">
+                <input type="text" name="q" class="form-control" placeholder="Search ID, Name, Mobile..." value="{{ search_query }}">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i></button>
+            </div>
+        </form>
+    </div>
+
+    <div class="content-card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-custom">
+                <thead>
+                    <tr>
+                        <th>Beneficiary Code</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Age / Gender</th>
+                        <th>Guardian / Parents</th>
+                        <th>Mobile</th>
+                        <th>Anganwadi Centre</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in beneficiaries %}
+                    <tr>
+                        <td>
+                            <span class="badge bg-light text-dark border">{{ b.beneficiary_code }}</span>
+                        </td>
+                        <td>
+                            <div class="fw-bold">{{ b.full_name }}</div>
+                            <small class="text-muted">Registered: {{ b.registration_date|date:"d-M-Y" }}</small>
+                        </td>
+                        <td>
+                            <span class="badge {% if b.category == 'CHILD' %}bg-primary-subtle text-primary{% elif b.category == 'PREGNANT_WOMAN' %}bg-danger-subtle text-danger{% elif b.category == 'LACTATING_MOTHER' %}bg-warning-subtle text-warning{% else %}bg-purple-subtle text-purple{% endif %}">
+                                {{ b.get_category_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="fw-medium">{{ b.age_display }}</span> &bull; <small class="text-muted">{{ b.get_gender_display }}</small>
+                        </td>
+                        <td>
+                            <small class="d-block">{{ b.guardian_name|default:b.mother_name|default:b.father_name|default:'N/A' }}</small>
+                        </td>
+                        <td><small>{{ b.mobile }}</small></td>
+                        <td>
+                            <div class="small fw-medium">{{ b.centre.name }}</div>
+                            <small class="text-muted">{{ b.centre.sector.name }}</small>
+                        </td>
+                        <td>
+                            <span class="badge {% if b.status == 'ACTIVE' %}bg-success{% else %}bg-secondary{% endif %}">
+                                {{ b.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'beneficiary_detail' b.id %}" class="btn btn-sm btn-outline-primary py-1 px-2">
+                                <i class="bi bi-person-lines-fill me-1"></i>Profile
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center py-4 text-muted">No beneficiaries found matching your filter criteria.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

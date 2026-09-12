@@ -1,0 +1,38 @@
+{% extends 'public_base.html' %}
+
+{% block title %}Nutrition & Health Articles | ICDS 2.0{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Nutrition & Health Knowledge Articles</h2>
+        <p class="text-muted small">Educational content, policy updates, and visual infographics for community health empowerment.</p>
+    </div>
+
+    <div class="row g-4">
+        {% for article in articles %}
+        <div class="col-md-6 col-lg-4">
+            <div class="content-card h-100 mb-0 d-flex flex-column">
+                <div class="p-3 bg-light border-bottom">
+                    <span class="badge bg-primary mb-1">{{ article.get_category_display }}</span>
+                    <h5 class="fw-bold mb-1 text-dark">{{ article.title }}</h5>
+                    <small class="text-muted">{{ article.published_date|date:"d-M-Y" }} &bull; For: {{ article.target_audience }}</small>
+                </div>
+                <div class="content-card-body flex-grow-1">
+                    <p class="small text-secondary mb-0">{{ article.summary }}</p>
+                </div>
+                <div class="p-3 bg-light border-top text-center">
+                    <a href="{% url 'article_detail' article.slug %}" class="btn btn-sm btn-outline-primary w-100">
+                        Read Full Article &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5 text-muted">
+            <p>No articles published yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

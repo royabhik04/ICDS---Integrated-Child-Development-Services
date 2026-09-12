@@ -1,0 +1,58 @@
+# ==========================================
+# User Specified Exclusions
+# ==========================================
+# Environment & Configuration Files
+.env
+.env.*
+!.env.sample
+
+# Info & Documentation Files
+info.txt
+*.md
+README.md
+readme.md
+SETUP.md
+requirements.txt
+requirement.txt
+
+# API Keys & Sensitive Secrets
+*.key
+*.pem
+*.secret
+*api_key*
+*secrets*
+credentials.json
+secrets.json
+
+# ==========================================
+# Python & Django Standard Ignores
+# ==========================================
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local Databases
+*.sqlite3
+db.sqlite3
+
+# Virtual Environments
+venv/
+env/
+ENV/
+.venv/
+
+# IDE & Editor Configs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Media & Static Storage
+/media/
+/staticfiles/
+
+# Logs & OS Specific
+*.log
+.DS_Store
+Thumbs.db

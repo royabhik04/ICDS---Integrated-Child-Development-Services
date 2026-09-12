@@ -1,0 +1,47 @@
+{% extends 'public_base.html' %}
+
+{% block title %}About ICDS & POSHAN Abhiyaan | ICDS 2.0{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row g-5 align-items-center mb-5">
+        <div class="col-lg-6">
+            <span class="badge bg-primary px-3 py-2 rounded-pill fw-bold mb-3">Ministry of Women & Child Development</span>
+            <h2 class="fw-bold mb-3">Integrated Child Development Services (ICDS)</h2>
+            <p class="text-secondary leading-relaxed mb-3">
+                Launched in 1975, the Integrated Child Development Services (ICDS) Scheme is one of the world's largest and most unique community-based outreach programmes for early childhood care and development.
+            </p>
+            <p class="text-secondary leading-relaxed mb-4">
+                ICDS 2.0 represents the modernized digital ecosystem, fusing grassroots Anganwadi operations with data-driven child growth intelligence (WHO LMS standard), automated clinical risk alert engines, closed-loop follow-up workflows, and public nutrition awareness.
+            </p>
+            <div class="d-flex gap-3">
+                <a href="{% url 'public_services' %}" class="btn btn-primary px-4 rounded-pill">Explore 6 Core Services</a>
+                <a href="{% url 'gis_map' %}" class="btn btn-outline-secondary px-4 rounded-pill">Find Local Centre</a>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="bg-primary text-white p-5 rounded-4 shadow-lg">
+                <h4 class="fw-bold mb-3"><i class="bi bi-shield-check me-2"></i>Core Objectives of ICDS</h4>
+                <ul class="list-unstyled mb-0 d-flex flex-column gap-3 small">
+                    <li class="d-flex gap-2">
+                        <i class="bi bi-check-circle-fill text-warning fs-5"></i>
+                        <span>Improve the nutritional and health status of children in the age-group 0–6 years.</span>
+                    </li>
+                    <li class="d-flex gap-2">
+                        <i class="bi bi-check-circle-fill text-warning fs-5"></i>
+                        <span>Lay the foundation for proper psychological, physical and social development of the child.</span>
+                    </li>
+                    <li class="d-flex gap-2">
+                        <i class="bi bi-check-circle-fill text-warning fs-5"></i>
+                        <span>Reduce the incidence of mortality, morbidity, malnutrition and school dropout.</span>
+                    </li>
+                    <li class="d-flex gap-2">
+                        <i class="bi bi-check-circle-fill text-warning fs-5"></i>
+                        <span>Enhance the capability of the mother to look after the normal health and nutritional needs of the child through proper nutrition and health education.</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

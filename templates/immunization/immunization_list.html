@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Child Immunization Tracking | ICDS 2.0{% endblock %}
+{% block page_heading %}Immunization Schedule & Compliance Monitoring{% endblock %}
+
+{% block content %}
+<div class="content-card">
+    <div class="content-card-header flex-wrap gap-2">
+        <h5 class="content-card-title mb-0"><i class="bi bi-shield-plus text-primary"></i>Vaccination Administration Roster</h5>
+        <form method="get" class="d-flex gap-2">
+            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">All Statuses</option>
+                {% for st_val, st_label in status_choices %}
+                <option value="{{ st_val }}" {% if status_filter == st_val %}selected{% endif %}>{{ st_label }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    <div class="content-card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-custom">
+                <thead>
+                    <tr>
+                        <th>Child Name</th>
+                        <th>Beneficiary Code</th>
+                        <th>Vaccine Name</th>
+                        <th>Dose #</th>
+                        <th>Scheduled Date</th>
+                        <th>Administered Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for imm in records %}
+                    <tr>
+                        <td>
+                            <div class="fw-bold">{{ imm.child.beneficiary.full_name }}</div>
+                            <small class="text-muted">{{ imm.child.beneficiary.centre.name }}</small>
+                        </td>
+                        <td><span class="badge bg-light text-dark border">{{ imm.child.beneficiary.beneficiary_code }}</span></td>
+                        <td class="fw-semibold">{{ imm.vaccine.name }}</td>
+                        <td>Dose {{ imm.vaccine.dose_number }}</td>
+                        <td>{{ imm.scheduled_date|date:"d-M-Y" }}</td>
+                        <td>{{ imm.administered_date|date:"d-M-Y"|default:'-' }}</td>
+                        <td>
+                            <span class="badge {% if imm.status == 'COMPLETED' %}bg-success{% elif imm.status == 'OVERDUE' %}bg-danger{% elif imm.status == 'DUE' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                                {{ imm.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'beneficiary_detail' imm.child.beneficiary.id %}" class="btn btn-sm btn-outline-primary py-0 px-2">Profile</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" class="text-center py-4 text-muted">No immunization records found matching filters.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

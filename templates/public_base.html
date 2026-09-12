@@ -1,0 +1,176 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}National Nutrition & Health Awareness Platform | ICDS{% endblock %}</title>
+    
+    <!-- Google Fonts & Bootstrap 5.3 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <!-- Custom Master CSS -->
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-light">
+    <!-- Top Government Banner -->
+    <div class="bg-dark text-white py-1 px-3 d-none d-md-block" style="font-size: 0.75rem;">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div>
+                <i class="bi bi-flag-fill text-warning me-1"></i> Ministry of Women & Child Development | Integrated Child Development Services (ICDS)
+            </div>
+            <div class="d-flex gap-3">
+                <span><i class="bi bi-telephone-fill text-info me-1"></i> Childline: <b>1098</b></span>
+                <span><i class="bi bi-telephone-fill text-success me-1"></i> POSHAN Helpline: <b>14408</b></span>
+                <span><i class="bi bi-telephone-fill text-warning me-1"></i> Women Helpline: <b>181</b></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Public Navigation Bar -->
+    <nav class="navbar navbar-expand-lg public-navbar">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'public_home' %}">
+                <div class="sidebar-brand-icon" style="width: 36px; height: 36px;">
+                    <i class="bi bi-heart-pulse-fill"></i>
+                </div>
+                <div>
+                    <span class="fw-bold text-dark fs-5">ICDS<span class="text-primary">.POSHAN</span></span>
+                    <div class="text-muted" style="font-size: 0.65rem; line-height: 1; letter-spacing: 0.05em;">NUTRITION & HEALTH PORTAL</div>
+                </div>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="publicNav">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-1">
+                    <li class="nav-item">
+                        <a class="nav-link fw-medium {% if request.path == '/' %}active text-primary{% endif %}" href="{% url 'public_home' %}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-medium {% if 'about' in request.path %}active text-primary{% endif %}" href="{% url 'public_about' %}">About ICDS</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-medium {% if 'services' in request.path %}active text-primary{% endif %}" href="{% url 'public_services' %}">Services</a>
+                    </li>
+
+                    <!-- Nutrition & Awareness Dropdown -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle fw-medium text-dark" href="#" role="button" data-bs-toggle="dropdown">
+                            Nutrition & Awareness
+                        </a>
+                        <ul class="dropdown-menu shadow-sm">
+                            <li><a class="dropdown-item" href="{% url 'food_explorer' %}"><i class="bi bi-search me-2 text-primary"></i>Food Nutrient Explorer</a></li>
+                            <li><a class="dropdown-item" href="{% url 'food_compare' %}"><i class="bi bi-layout-split me-2 text-info"></i>Compare Foods (2–3)</a></li>
+                            <li><a class="dropdown-item" href="{% url 'meal_builder' %}"><i class="bi bi-pie-chart-fill me-2 text-success"></i>Balanced Meal Builder</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'healthy_recipes' %}"><i class="bi bi-book-half me-2 text-warning"></i>Healthy Regional Recipes</a></li>
+                            <li><a class="dropdown-item" href="{% url 'nutrition_guides_list' %}"><i class="bi bi-journal-medical me-2 text-primary"></i>Nutrition by Age Group</a></li>
+                            <li><a class="dropdown-item" href="{% url 'myths_facts_list' %}"><i class="bi bi-patch-question-fill me-2 text-danger"></i>Myth vs Fact</a></li>
+                            <li><a class="dropdown-item" href="{% url 'articles_list' %}"><i class="bi bi-newspaper me-2 text-secondary"></i>Articles & Resources</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link fw-medium {% if 'gis' in request.path %}active text-primary{% endif %}" href="{% url 'gis_map' %}">
+                            <i class="bi bi-geo-alt-fill text-danger me-1"></i>Find Anganwadi Centre
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-medium {% if 'schemes' in request.path %}active text-primary{% endif %}" href="{% url 'public_schemes' %}">Schemes & Benefits</a>
+                    </li>
+                    <li class="nav-item ms-lg-2">
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'dashboard' %}" class="btn btn-primary btn-sm px-3 rounded-pill">
+                                <i class="bi bi-speedometer2 me-1"></i>Portal Dashboard
+                            </a>
+                        {% else %}
+                            <a href="{% url 'login' %}" class="btn btn-outline-primary btn-sm px-3 rounded-pill">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>Staff Login
+                            </a>
+                        {% endif %}
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Public Body Content -->
+    {% block content %}{% endblock %}
+
+    <!-- Public Footer -->
+    <footer class="bg-dark text-white pt-5 pb-4 mt-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-heart-pulse-fill text-primary me-2"></i>ICDS 2.0 Platform</h5>
+                    <p class="text-secondary small">
+                        Empowering grassroots maternal and child nutrition, health monitoring, and public awareness through data-driven digital infrastructure across India.
+                    </p>
+                    <div class="d-flex gap-2">
+                        <span class="badge bg-secondary">POSHAN Abhiyaan</span>
+                        <span class="badge bg-secondary">PMMVY</span>
+                        <span class="badge bg-secondary">SAG</span>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-6">
+                    <h6 class="fw-bold text-light mb-3">Nutrition Hub</h6>
+                    <ul class="list-unstyled small text-secondary">
+                        <li class="mb-2"><a href="{% url 'food_explorer' %}" class="text-secondary text-decoration-none">Food Explorer</a></li>
+                        <li class="mb-2"><a href="{% url 'food_compare' %}" class="text-secondary text-decoration-none">Compare Foods</a></li>
+                        <li class="mb-2"><a href="{% url 'meal_builder' %}" class="text-secondary text-decoration-none">Meal Builder</a></li>
+                        <li class="mb-2"><a href="{% url 'healthy_recipes' %}" class="text-secondary text-decoration-none">Healthy Recipes</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-6">
+                    <h6 class="fw-bold text-light mb-3">Awareness & Care</h6>
+                    <ul class="list-unstyled small text-secondary">
+                        <li class="mb-2"><a href="{% url 'nutrition_guides_list' %}" class="text-secondary text-decoration-none">Age Guidelines</a></li>
+                        <li class="mb-2"><a href="{% url 'myths_facts_list' %}" class="text-secondary text-decoration-none">Myth vs Fact</a></li>
+                        <li class="mb-2"><a href="{% url 'articles_list' %}" class="text-secondary text-decoration-none">Health Articles</a></li>
+                        <li class="mb-2"><a href="{% url 'public_schemes' %}" class="text-secondary text-decoration-none">Welfare Schemes</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4">
+                    <h6 class="fw-bold text-light mb-3">Emergency & Support Helplines</h6>
+                    <div class="bg-secondary bg-opacity-25 p-3 rounded-3 small">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Childline National Emergency:</span>
+                            <strong class="text-warning">1098</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>POSHAN National Helpline:</span>
+                            <strong class="text-success">14408</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Women Helpline:</span>
+                            <strong class="text-info">181</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="border-secondary my-4">
+            <div class="d-flex flex-column flex-sm-row justify-content-between text-secondary small">
+                <div>&copy; 2026 Integrated Child Development Services (ICDS). All Rights Reserved.</div>
+                <div>Digital Health & Nutrition Initiative</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

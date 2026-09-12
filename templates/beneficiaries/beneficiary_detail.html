@@ -1,0 +1,331 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ beneficiary.full_name }} ({{ beneficiary.beneficiary_code }}) | 360° Profile | ICDS 2.0{% endblock %}
+{% block page_heading %}Beneficiary 360° Profile{% endblock %}
+
+{% block content %}
+<!-- Top Header Banner -->
+<div class="content-card mb-4">
+    <div class="content-card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="user-avatar" style="width: 64px; height: 64px; font-size: 1.5rem; background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);">
+                    {{ beneficiary.first_name|slice:":1"|upper }}
+                </div>
+                <div>
+                    <div class="d-flex align-items-center gap-2">
+                        <h4 class="fw-bold mb-0 text-dark">{{ beneficiary.full_name }}</h4>
+                        <span class="badge bg-light text-dark border">{{ beneficiary.beneficiary_code }}</span>
+                        <span class="badge {% if beneficiary.status == 'ACTIVE' %}bg-success{% else %}bg-secondary{% endif %}">
+                            {{ beneficiary.get_status_display }}
+                        </span>
+                    </div>
+                    <div class="text-muted small mt-1">
+                        <span><i class="bi bi-tag-fill me-1 text-primary"></i>{{ beneficiary.get_category_display }}</span> &bull; 
+                        <span><i class="bi bi-calendar3 me-1"></i>Age: <b>{{ beneficiary.age_display }}</b> (DOB: {{ beneficiary.date_of_birth|date:"d-M-Y" }})</span> &bull; 
+                        <span><i class="bi bi-building me-1"></i>Centre: <b>{{ beneficiary.centre.name }}</b></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                {% if child_profile %}
+                <a href="{% url 'growth_create' %}?child={{ child_profile.id }}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-graph-up-arrow me-1"></i>Record Growth
+                </a>
+                {% endif %}
+                <a href="{% url 'beneficiary_list' %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Roster
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 360-Degree Module Tabs -->
+<div class="content-card">
+    <div class="content-card-header p-0">
+        <ul class="nav nav-tabs border-0 px-3 pt-2" id="profileTabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active fw-semibold" data-bs-toggle="tab" data-bs-target="#tabOverview">
+                    <i class="bi bi-info-circle me-1"></i>Overview
+                </button>
+            </li>
+            {% if child_profile %}
+            <li class="nav-item">
+                <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tabGrowth">
+                    <i class="bi bi-graph-up me-1"></i>Growth Tracking
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tabImmunization">
+                    <i class="bi bi-shield-plus me-1"></i>Immunization
+                </button>
+            </li>
+            {% endif %}
+            {% if pregnancy_records %}
+            <li class="nav-item">
+                <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tabMaternal">
+                    <i class="bi bi-gender-female me-1"></i>Maternal & ANC
+                </button>
+            </li>
+            {% endif %}
+            <li class="nav-item">
+                <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tabNutrition">
+                    <i class="bi bi-cup-hot me-1"></i>Nutrition Services
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tabAttendance">
+                    <i class="bi bi-calendar-check me-1"></i>Attendance
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tabActionFollowup">
+                    <i class="bi bi-clipboard2-pulse me-1 text-danger"></i>Risk & Follow-ups ({{ followup_cases.count }})
+                </button>
+            </li>
+        </ul>
+    </div>
+
+    <div class="content-card-body p-4">
+        <div class="tab-content" id="profileTabsContent">
+            <!-- TAB 1: OVERVIEW -->
+            <div class="tab-pane fade show active" id="tabOverview">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3 text-primary">Family & Guardian Info</h6>
+                        <table class="table table-sm table-bordered">
+                            <tr><th class="bg-light" style="width: 40%;">Mother's Name</th><td>{{ beneficiary.mother_name|default:'N/A' }}</td></tr>
+                            <tr><th class="bg-light">Father's Name</th><td>{{ beneficiary.father_name|default:'N/A' }}</td></tr>
+                            <tr><th class="bg-light">Guardian's Name</th><td>{{ beneficiary.guardian_name|default:'N/A' }}</td></tr>
+                            <tr><th class="bg-light">Primary Mobile</th><td>{{ beneficiary.mobile }}</td></tr>
+                            <tr><th class="bg-light">Social Category</th><td>{{ beneficiary.get_social_category_display }}</td></tr>
+                            <tr><th class="bg-light">BPL Status</th><td>{% if beneficiary.bpl_status %}<span class="badge bg-danger">BPL Card Holder</span>{% else %}Non-BPL{% endif %}</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3 text-primary">Operational & Location Details</h6>
+                        <table class="table table-sm table-bordered">
+                            <tr><th class="bg-light" style="width: 40%;">Anganwadi Centre</th><td>{{ beneficiary.centre.name }} ({{ beneficiary.centre.centre_code }})</td></tr>
+                            <tr><th class="bg-light">Sector / Block</th><td>{{ beneficiary.centre.sector.name }} / {{ beneficiary.centre.sector.block.name }}</td></tr>
+                            <tr><th class="bg-light">District / State</th><td>{{ beneficiary.centre.sector.block.district.name }}, {{ beneficiary.centre.sector.block.district.state.name }}</td></tr>
+                            <tr><th class="bg-light">Residential Address</th><td>{{ beneficiary.address }}</td></tr>
+                            <tr><th class="bg-light">Enrollment Date</th><td>{{ beneficiary.registration_date|date:"d-M-Y" }}</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: GROWTH MONITORING -->
+            {% if child_profile %}
+            <div class="tab-pane fade" id="tabGrowth">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0 text-primary">WHO Growth Measurements & Z-Scores</h6>
+                    <a href="{% url 'growth_create' %}?child={{ child_profile.id }}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i>New Measurement
+                    </a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-custom">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Age (mo)</th>
+                                <th>Weight (kg)</th>
+                                <th>Height (cm)</th>
+                                <th>MUAC (mm)</th>
+                                <th>WFA Z-Score</th>
+                                <th>HFA Z-Score</th>
+                                <th>WFH Z-Score</th>
+                                <th>Overall Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for g in growth_records %}
+                            <tr>
+                                <td>{{ g.measurement_date|date:"d-M-Y" }}</td>
+                                <td>{{ g.age_in_months_at_measurement }}m</td>
+                                <td class="fw-bold">{{ g.weight_kg }}</td>
+                                <td>{{ g.height_cm }}</td>
+                                <td>{{ g.muac_mm|default:'-' }}</td>
+                                <td><span class="badge bg-light text-dark border">{{ g.wfa_zscore|default:'-' }}</span></td>
+                                <td><span class="badge bg-light text-dark border">{{ g.hfa_zscore|default:'-' }}</span></td>
+                                <td><span class="badge bg-light text-dark border">{{ g.wfh_zscore|default:'-' }}</span></td>
+                                <td>
+                                    <span class="badge {% if g.overall_status == 'SAM' %}badge-sam{% elif g.overall_status == 'MAM' %}badge-mam{% else %}badge-normal{% endif %}">
+                                        {{ g.get_overall_status_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="9" class="text-center py-4 text-muted">No growth records logged yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 3: IMMUNIZATION -->
+            <div class="tab-pane fade" id="tabImmunization">
+                <h6 class="fw-bold mb-3 text-primary">National Immunization Schedule (NIS) Tracking</h6>
+                <div class="table-responsive">
+                    <table class="table table-custom">
+                        <thead>
+                            <tr>
+                                <th>Vaccine</th>
+                                <th>Dose</th>
+                                <th>Scheduled Date</th>
+                                <th>Administered Date</th>
+                                <th>Batch #</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for imm in immunizations %}
+                            <tr>
+                                <td class="fw-bold">{{ imm.vaccine.name }}</td>
+                                <td>Dose {{ imm.vaccine.dose_number }}</td>
+                                <td>{{ imm.scheduled_date|date:"d-M-Y" }}</td>
+                                <td>{{ imm.administered_date|date:"d-M-Y"|default:'-' }}</td>
+                                <td><small>{{ imm.batch_number|default:'-' }}</small></td>
+                                <td>
+                                    <span class="badge {% if imm.status == 'COMPLETED' %}bg-success{% elif imm.status == 'OVERDUE' %}bg-danger{% elif imm.status == 'DUE' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                                        {{ imm.get_status_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" class="text-center py-4 text-muted">No immunization records available.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- TAB 4: MATERNAL -->
+            {% if pregnancy_records %}
+            <div class="tab-pane fade" id="tabMaternal">
+                <h6 class="fw-bold mb-3 text-primary">Maternal Health & Pregnancy Tracking</h6>
+                {% for preg in pregnancy_records %}
+                <div class="border rounded p-3 mb-3 bg-light">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold mb-0">Pregnancy #{{ preg.pregnancy_order }} (EDD: {{ preg.edd_date|date:"d-M-Y" }})</h6>
+                        <span class="badge {% if preg.is_high_risk %}bg-danger{% else %}bg-success{% endif %}">
+                            {% if preg.is_high_risk %}High-Risk Pregnancy{% else %}Routine Pregnancy{% endif %}
+                        </span>
+                    </div>
+                    <div class="row g-2 small">
+                        <div class="col-md-3"><span>LMP Date: <b>{{ preg.lmp_date|date:"d-M-Y" }}</b></span></div>
+                        <div class="col-md-3"><span>ANC Visits: <b>{{ preg.anc_visits_completed }}/4</b></span></div>
+                        <div class="col-md-3"><span>IFA Tablets Issued: <b>{{ preg.ifa_tablets_issued }}</b></span></div>
+                        <div class="col-md-3"><span>Hemoglobin: <b>{{ preg.hemoglobin_level|default:'-' }} g/dL</b></span></div>
+                    </div>
+                    {% if preg.is_high_risk %}
+                    <div class="alert alert-danger p-2 mt-2 mb-0 small">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i><b>High-Risk Reason:</b> {{ preg.high_risk_reasons }}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- TAB 5: NUTRITION SERVICES -->
+            <div class="tab-pane fade" id="tabNutrition">
+                <h6 class="fw-bold mb-3 text-primary">Supplementary Nutrition (SNP) Received</h6>
+                <div class="table-responsive">
+                    <table class="table table-custom">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Meal / Supplement Type</th>
+                                <th>Quantity (g)</th>
+                                <th>Calories</th>
+                                <th>Protein</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for nut in nutrition_records %}
+                            <tr>
+                                <td>{{ nut.date|date:"d-M-Y" }}</td>
+                                <td class="fw-semibold">{{ nut.get_meal_type_display }}</td>
+                                <td>{{ nut.quantity_grams }} g</td>
+                                <td>{{ nut.calories_provided_kcal }} kcal</td>
+                                <td>{{ nut.protein_provided_g }} g</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center py-4 text-muted">No nutrition records logged recently.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 6: ATTENDANCE -->
+            <div class="tab-pane fade" id="tabAttendance">
+                <h6 class="fw-bold mb-3 text-primary">Daily Attendance Log</h6>
+                <div class="table-responsive">
+                    <table class="table table-custom">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Attendance Status</th>
+                                <th>SNP Meal Received</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for att in attendances %}
+                            <tr>
+                                <td>{{ att.attendance_date|date:"d-M-Y" }}</td>
+                                <td>
+                                    <span class="badge {% if att.status == 'PRESENT' %}bg-success{% else %}bg-danger{% endif %}">
+                                        {{ att.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if att.nutrition_received %}<i class="bi bi-check-circle-fill text-success"></i> Yes{% else %}<i class="bi bi-x-circle-fill text-danger"></i> No{% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3" class="text-center py-4 text-muted">No attendance entries recorded.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 7: RISK & FOLLOW-UPS -->
+            <div class="tab-pane fade" id="tabActionFollowup">
+                <h6 class="fw-bold mb-3 text-primary">Closed-Loop Risk Alerts & Action Follow-ups</h6>
+                
+                <h6 class="small fw-bold text-uppercase text-secondary mt-3">Follow-up Cases</h6>
+                {% for fup in followup_cases %}
+                <div class="border rounded p-3 mb-3 bg-light">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold">{{ fup.case_code }} &bull; Priority: {{ fup.get_priority_display }}</span>
+                        <span class="badge {% if fup.status == 'VERIFIED_RESOLVED' %}bg-success{% elif fup.status == 'VISIT_COMPLETED' %}bg-info text-dark{% else %}bg-warning text-dark{% endif %}">
+                            {{ fup.get_status_display }}
+                        </span>
+                    </div>
+                    <p class="small text-muted mb-2"><b>Reason:</b> {{ fup.reason }}</p>
+                    {% if fup.action_taken_summary %}
+                    <div class="bg-white p-2 rounded border small mb-2">
+                        <b>Action Taken:</b> {{ fup.action_taken_summary }}
+                    </div>
+                    {% endif %}
+                    <div class="d-flex justify-content-between small text-muted">
+                        <span>Target: {{ fup.target_date|date:"d-M-Y" }}</span>
+                        <a href="{% url 'followup_detail' fup.id %}" class="btn btn-xs btn-primary btn-sm">Manage Follow-up Case</a>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted small">No follow-up cases recorded for this beneficiary.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Maternal & Antenatal Care Tracking | ICDS 2.0{% endblock %}
+{% block page_heading %}Maternal & Antenatal Care (ANC) Tracking{% endblock %}
+
+{% block content %}
+<div class="content-card">
+    <div class="content-card-header flex-wrap gap-2">
+        <h5 class="content-card-title mb-0"><i class="bi bi-gender-female text-danger"></i>Maternal Tracking Roster</h5>
+        <div class="d-flex gap-2">
+            <a href="{% url 'maternal_list' %}?high_risk=1" class="btn btn-sm btn-outline-danger {% if high_risk_only %}active{% endif %}">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i>High-Risk Only
+            </a>
+            {% if high_risk_only %}
+            <a href="{% url 'maternal_list' %}" class="btn btn-sm btn-outline-secondary">Show All</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="content-card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-custom">
+                <thead>
+                    <tr>
+                        <th>Mother's Name</th>
+                        <th>Centre</th>
+                        <th>LMP Date</th>
+                        <th>EDD (Due Date)</th>
+                        <th>Gestational Age</th>
+                        <th>ANC Visits</th>
+                        <th>IFA Issued</th>
+                        <th>Risk Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rec in records %}
+                    <tr>
+                        <td>
+                            <div class="fw-bold">{{ rec.beneficiary.full_name }}</div>
+                            <small class="text-muted">{{ rec.beneficiary.beneficiary_code }}</small>
+                        </td>
+                        <td>
+                            <div class="small fw-medium">{{ rec.beneficiary.centre.name }}</div>
+                        </td>
+                        <td>{{ rec.lmp_date|date:"d-M-Y" }}</td>
+                        <td class="fw-bold">{{ rec.edd_date|date:"d-M-Y" }}</td>
+                        <td>{{ rec.gestational_age_weeks }} weeks</td>
+                        <td>
+                            <span class="badge {% if rec.anc_visits_completed >= 4 %}bg-success{% elif rec.anc_visits_completed >= 2 %}bg-info text-dark{% else %}bg-warning text-dark{% endif %}">
+                                {{ rec.anc_visits_completed }}/4 ANC
+                            </span>
+                        </td>
+                        <td>{{ rec.ifa_tablets_issued }} tabs</td>
+                        <td>
+                            {% if rec.is_high_risk %}
+                            <span class="badge bg-danger" data-bs-toggle="tooltip" title="{{ rec.high_risk_reasons }}">
+                                <i class="bi bi-exclamation-triangle-fill me-1"></i>High Risk
+                            </span>
+                            {% else %}
+                            <span class="badge bg-success">Routine</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'beneficiary_detail' rec.beneficiary.id %}" class="btn btn-sm btn-outline-primary py-0 px-2">Profile</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="9" class="text-center py-4 text-muted">No maternal records found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

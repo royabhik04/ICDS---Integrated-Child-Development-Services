@@ -1,0 +1,99 @@
+{% extends 'public_base.html' %}
+
+{% block title %}Compare 2–3 Foods Side-by-Side | ICDS 2.0{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Side-by-Side Food Comparison Tool</h2>
+        <p class="text-muted small">Select up to 3 foods from the list below to compare calories, protein, iron, calcium, fiber, and vitamin values.</p>
+    </div>
+
+    <!-- Food Selector Form -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-9">
+                <label class="form-label small fw-semibold">Choose 2 or 3 Foods to Compare</label>
+                <div class="row g-2" style="max-height: 180px; overflow-y: auto;">
+                    {% for food in all_foods %}
+                    <div class="col-md-4 col-6">
+                        <div class="form-check small">
+                            <input class="form-check-input food-compare-check" type="checkbox" name="food_id" value="{{ food.id }}" id="fCheck_{{ food.id }}"
+                            {% if food in selected_foods %}checked{% endif %}>
+                            <label class="form-check-label" for="fCheck_{{ food.id }}">
+                                {{ food.name }}
+                            </label>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                    <i class="bi bi-layout-split me-1"></i>Compare Selected
+                </button>
+            </div>
+        </form>
+    </div>
+
+    {% if selected_foods %}
+    <!-- Comparison Table -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4 bg-white">
+        <div class="card-header bg-primary text-white py-3">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-bar-chart-fill me-2"></i>Nutritional Comparison Matrix (per 100g)</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped text-center mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="text-start" style="width: 25%;">Nutrient Property</th>
+                            {% for food in selected_foods %}
+                            <th style="width: 25%;">
+                                <div class="fw-bold fs-6">{{ food.name }}</div>
+                                <small class="text-muted">{{ food.category.name }}</small>
+                            </th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th class="text-start">Energy (Calories)</th>
+                            {% for food in selected_foods %}<td class="fw-bold">{{ food.calories_kcal }} kcal</td>{% endfor %}
+                        </tr>
+                        <tr>
+                            <th class="text-start">Protein</th>
+                            {% for food in selected_foods %}<td class="fw-bold text-primary">{{ food.protein_g }} g</td>{% endfor %}
+                        </tr>
+                        <tr>
+                            <th class="text-start">Dietary Fiber</th>
+                            {% for food in selected_foods %}<td class="text-success">{{ food.fiber_g }} g</td>{% endfor %}
+                        </tr>
+                        <tr>
+                            <th class="text-start">Iron</th>
+                            {% for food in selected_foods %}<td class="fw-bold text-danger">{{ food.iron_mg }} mg</td>{% endfor %}
+                        </tr>
+                        <tr>
+                            <th class="text-start">Calcium</th>
+                            {% for food in selected_foods %}<td class="fw-bold text-success">{{ food.calcium_mg }} mg</td>{% endfor %}
+                        </tr>
+                        <tr>
+                            <th class="text-start">Vitamin C</th>
+                            {% for food in selected_foods %}<td class="text-warning">{{ food.vitamin_c_mg }} mg</td>{% endfor %}
+                        </tr>
+                        <tr>
+                            <th class="text-start">Zinc</th>
+                            {% for food in selected_foods %}<td>{{ food.zinc_mg }} mg</td>{% endfor %}
+                        </tr>
+                        <tr>
+                            <th class="text-start">Folate</th>
+                            {% for food in selected_foods %}<td>{{ food.folate_mcg }} mcg</td>{% endfor %}
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

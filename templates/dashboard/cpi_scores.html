@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}Centre Performance Index (CPI) Rankings | ICDS 2.0{% endblock %}
+{% block page_heading %}Centre Performance Index (CPI) Evaluation & Rankings{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Configured Weights Info Card -->
+    <div class="col-12">
+        <div class="content-card">
+            <div class="content-card-header">
+                <h5 class="content-card-title"><i class="bi bi-sliders text-primary"></i>Configured 8-Factor CPI Formula Weights</h5>
+                <span class="badge bg-light text-dark border">Evaluation Period: {{ month_year }}</span>
+            </div>
+            <div class="content-card-body">
+                <div class="row text-center g-2">
+                    <div class="col-md-3 col-6">
+                        <div class="p-2 border rounded bg-light">
+                            <small class="text-muted d-block">Attendance</small>
+                            <span class="fw-bold text-primary">20%</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="p-2 border rounded bg-light">
+                            <small class="text-muted d-block">Nutrition Coverage</small>
+                            <span class="fw-bold text-success">20%</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="p-2 border rounded bg-light">
+                            <small class="text-muted d-block">Growth Monitoring</small>
+                            <span class="fw-bold text-warning">15%</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="p-2 border rounded bg-light">
+                            <small class="text-muted d-block">Immunization</small>
+                            <span class="fw-bold text-purple">15%</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="p-2 border rounded bg-light">
+                            <small class="text-muted d-block">Data Quality</small>
+                            <span class="fw-bold text-info">10%</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="p-2 border rounded bg-light">
+                            <small class="text-muted d-block">Stock Management</small>
+                            <span class="fw-bold text-secondary">10%</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="p-2 border rounded bg-light">
+                            <small class="text-muted d-block">Follow-up Completion</small>
+                            <span class="fw-bold text-danger">5%</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="p-2 border rounded bg-light">
+                            <small class="text-muted d-block">Outcome Improvement</small>
+                            <span class="fw-bold text-success">5%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Centre Performance Rankings Table -->
+    <div class="col-12">
+        <div class="content-card">
+            <div class="content-card-header">
+                <h5 class="content-card-title"><i class="bi bi-trophy-fill text-warning"></i>Anganwadi Centre Performance Index Scores</h5>
+            </div>
+            <div class="content-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-custom">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Centre Name & Code</th>
+                                <th>Sector / Block</th>
+                                <th>Att.</th>
+                                <th>Nut.</th>
+                                <th>Gro.</th>
+                                <th>Imm.</th>
+                                <th>Data Q.</th>
+                                <th>Stock</th>
+                                <th>Composite CPI</th>
+                                <th>Grade</th>
+                                <th>Scorecard</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for score in scores %}
+                            <tr>
+                                <td class="fw-bold text-center">#{{ forloop.counter }}</td>
+                                <td>
+                                    <div class="fw-bold">{{ score.centre.name }}</div>
+                                    <small class="text-muted">{{ score.centre.centre_code }}</small>
+                                </td>
+                                <td>
+                                    <div class="small">{{ score.centre.sector.name }}</div>
+                                    <small class="text-muted">{{ score.centre.sector.block.name }}</small>
+                                </td>
+                                <td>{{ score.attendance_score }}%</td>
+                                <td>{{ score.nutrition_score }}%</td>
+                                <td>{{ score.growth_score }}%</td>
+                                <td>{{ score.immunization_score }}%</td>
+                                <td>{{ score.data_quality_score }}%</td>
+                                <td>{{ score.stock_score }}%</td>
+                                <td>
+                                    <span class="fw-bold fs-6 text-primary">{{ score.composite_cpi }}%</span>
+                                </td>
+                                <td>
+                                    <span class="badge-cpi {% if 'EXCELLENT' in score.performance_grade %}badge-grade-a{% elif 'GOOD' in score.performance_grade %}badge-grade-b{% elif 'IMPROVEMENT' in score.performance_grade %}badge-grade-c{% else %}badge-grade-d{% endif %}">
+                                        {{ score.get_performance_grade_display|slice:":7" }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'export_centre_cpi_pdf' score.centre.id %}" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="12" class="text-center py-4 text-muted">No centre performance scores calculated for this period.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

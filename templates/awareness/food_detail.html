@@ -1,0 +1,95 @@
+{% extends 'public_base.html' %}
+
+{% block title %}{{ food.name }} - Nutritional Profile | ICDS 2.0{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 900px;">
+    <div class="mb-3">
+        <a href="{% url 'food_explorer' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back to Food Explorer
+        </a>
+    </div>
+
+    <!-- Food Title & Hero Card -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="sidebar-brand-icon" style="width: 64px; height: 64px; font-size: 2rem;">
+                <i class="bi {{ food.category.icon_class|default:'bi-egg-fried' }}"></i>
+            </div>
+            <div>
+                <h3 class="fw-bold mb-0 text-dark">{{ food.name }}</h3>
+                <span class="badge bg-primary-subtle text-primary">{{ food.category.name }}</span>
+                {% if food.regional_names %}
+                <small class="text-muted d-block mt-1">Regional Names: {{ food.regional_names }}</small>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="bg-light p-3 rounded-3 mb-3">
+            <span class="fw-bold text-dark">Standard Serving Unit: </span>
+            <span class="text-primary fw-semibold">{{ food.serving_unit }} ({{ food.standard_serving_size_g }}g)</span>
+        </div>
+
+        <!-- Macronutrients & Micronutrients Grid -->
+        <h5 class="fw-bold text-dark mb-3"><i class="bi bi-pie-chart-fill text-primary me-2"></i>Nutritional Composition per {{ food.serving_unit }}</h5>
+        <div class="row g-3 text-center mb-4">
+            <div class="col-md-3 col-6">
+                <div class="p-3 border rounded-3 bg-light">
+                    <small class="text-muted d-block">Energy</small>
+                    <h4 class="fw-bold text-dark mb-0">{{ food.calories_kcal }}</h4>
+                    <small class="text-muted">kcal</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="p-3 border rounded-3 bg-light">
+                    <small class="text-muted d-block">Protein</small>
+                    <h4 class="fw-bold text-primary mb-0">{{ food.protein_g }}</h4>
+                    <small class="text-muted">grams</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="p-3 border rounded-3 bg-light">
+                    <small class="text-muted d-block">Total Carbohydrates</small>
+                    <h4 class="fw-bold text-dark mb-0">{{ food.carbohydrates_g }}</h4>
+                    <small class="text-muted">grams</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="p-3 border rounded-3 bg-light">
+                    <small class="text-muted d-block">Dietary Fiber</small>
+                    <h4 class="fw-bold text-success mb-0">{{ food.fiber_g }}</h4>
+                    <small class="text-muted">grams</small>
+                </div>
+            </div>
+        </div>
+
+        <h6 class="fw-bold text-secondary small text-uppercase mb-2">Essential Micronutrients & Minerals</h6>
+        <div class="row g-2 mb-4">
+            <div class="col-md-4 col-6"><div class="p-2 border rounded bg-light d-flex justify-content-between"><span>Iron:</span><b>{{ food.iron_mg }} mg</b></div></div>
+            <div class="col-md-4 col-6"><div class="p-2 border rounded bg-light d-flex justify-content-between"><span>Calcium:</span><b>{{ food.calcium_mg }} mg</b></div></div>
+            <div class="col-md-4 col-6"><div class="p-2 border rounded bg-light d-flex justify-content-between"><span>Vitamin C:</span><b>{{ food.vitamin_c_mg }} mg</b></div></div>
+            <div class="col-md-4 col-6"><div class="p-2 border rounded bg-light d-flex justify-content-between"><span>Vitamin A:</span><b>{{ food.vitamin_a_mcg }} mcg</b></div></div>
+            <div class="col-md-4 col-6"><div class="p-2 border rounded bg-light d-flex justify-content-between"><span>Zinc:</span><b>{{ food.zinc_mg }} mg</b></div></div>
+            <div class="col-md-4 col-6"><div class="p-2 border rounded bg-light d-flex justify-content-between"><span>Folate:</span><b>{{ food.folate_mcg }} mcg</b></div></div>
+        </div>
+
+        <!-- Health Benefits -->
+        {% if food.health_benefits %}
+        <div class="bg-success-subtle p-3 rounded-3 border border-success-subtle mb-4">
+            <h6 class="fw-bold text-success mb-1"><i class="bi bi-heart-pulse-fill me-1"></i>Health & Growth Benefits</h6>
+            <p class="small text-dark mb-0">{{ food.health_benefits }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Scientific Source & Provenance Attribution -->
+        <div class="bg-light p-3 rounded-3 border small text-muted">
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <i class="bi bi-shield-check text-success"></i>
+                <span class="fw-bold text-dark">Data Source & Attribution:</span>
+                <span>{{ food.source_name }} ({{ food.dataset_version }})</span>
+            </div>
+            <div>Last verified: {{ food.last_verified_date|date:"d-M-Y" }} &bull; Reference dataset: National Institute of Nutrition (ICMR-NIN)</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

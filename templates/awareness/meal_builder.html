@@ -1,0 +1,193 @@
+{% extends 'public_base.html' %}
+
+{% block title %}Balanced Meal Builder & RDA Calculator | ICDS 2.0{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center max-w-700 mx-auto mb-5">
+        <span class="badge bg-success px-3 py-2 rounded-pill fw-bold mb-2">
+            <i class="bi bi-pie-chart-fill me-1"></i>Interactive Nutrition Simulator
+        </span>
+        <h2 class="fw-bold mb-2">Build a Balanced Meal Plate</h2>
+        <p class="text-muted">Combine carbohydrate bases, protein anchors, vegetables, and micronutrient boosters to evaluate meal adequacy against ICMR Recommended Dietary Allowances (RDA).</p>
+    </div>
+
+    <form id="mealBuilderForm" method="get">
+        <div class="row g-4">
+            <!-- Left Column: Plate Component Selectors -->
+            <div class="col-lg-7">
+                <!-- Target Group Selector -->
+                <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+                    <label class="form-label small fw-bold text-uppercase text-secondary">Target Demographic Group</label>
+                    <select name="target_group" id="targetGroupSelect" class="form-select">
+                        <option value="CHILD_UNDER5" {% if target_group == 'CHILD_UNDER5' %}selected{% endif %}>Child (2 to 6 Years)</option>
+                        <option value="PREGNANT" {% if target_group == 'PREGNANT' %}selected{% endif %}>Pregnant Mother</option>
+                        <option value="LACTATING" {% if target_group == 'LACTATING' %}selected{% endif %}>Lactating Mother</option>
+                        <option value="ADOLESCENT_GIRL" {% if target_group == 'ADOLESCENT_GIRL' %}selected{% endif %}>Adolescent Girl (11 to 18 Years)</option>
+                    </select>
+                </div>
+
+                <!-- 1. Carbohydrate Base -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+                    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-basket text-warning me-2"></i>1. Choose Carbohydrate Base (Energy)</h5>
+                    <div class="row g-2">
+                        {% for c in carbs %}
+                        <div class="col-md-6">
+                            <div class="p-2 border rounded-3 bg-light">
+                                <div class="form-check">
+                                    <input class="form-check-input meal-food-checkbox" type="checkbox" name="foods" value="{{ c.id }}" id="mFood_{{ c.id }}"
+                                           data-name="{{ c.name }}" data-role="CARB_BASE"
+                                           data-calories="{{ c.calories_kcal }}" data-protein="{{ c.protein_g }}"
+                                           data-iron="{{ c.iron_mg }}" data-calcium="{{ c.calcium_mg }}" data-vitc="{{ c.vitamin_c_mg }}"
+                                           {% if c.id in selected_food_ids %}checked{% endif %}>
+                                    <label class="form-check-label small fw-semibold" for="mFood_{{ c.id }}">
+                                        {{ c.name }} <small class="text-muted d-block">({{ c.calories_kcal }} kcal, {{ c.protein_g }}g Prot)</small>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- 2. Protein Anchor -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+                    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-egg-fried text-danger me-2"></i>2. Choose Protein Anchor (Growth & Muscle)</h5>
+                    <div class="row g-2">
+                        {% for p in proteins %}
+                        <div class="col-md-6">
+                            <div class="p-2 border rounded-3 bg-light">
+                                <div class="form-check">
+                                    <input class="form-check-input meal-food-checkbox" type="checkbox" name="foods" value="{{ p.id }}" id="mFood_{{ p.id }}"
+                                           data-name="{{ p.name }}" data-role="PROTEIN_ANCHOR"
+                                           data-calories="{{ p.calories_kcal }}" data-protein="{{ p.protein_g }}"
+                                           data-iron="{{ p.iron_mg }}" data-calcium="{{ p.calcium_mg }}" data-vitc="{{ p.vitamin_c_mg }}"
+                                           {% if p.id in selected_food_ids %}checked{% endif %}>
+                                    <label class="form-check-label small fw-semibold" for="mFood_{{ p.id }}">
+                                        {{ p.name }} <small class="text-muted d-block">({{ p.protein_g }}g Prot, {{ p.iron_mg }}mg Iron)</small>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- 3. Vegetable Component -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+                    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-flower1 text-success me-2"></i>3. Choose Vegetable Component (Vitamins & Fiber)</h5>
+                    <div class="row g-2">
+                        {% for v in veggies %}
+                        <div class="col-md-6">
+                            <div class="p-2 border rounded-3 bg-light">
+                                <div class="form-check">
+                                    <input class="form-check-input meal-food-checkbox" type="checkbox" name="foods" value="{{ v.id }}" id="mFood_{{ v.id }}"
+                                           data-name="{{ v.name }}" data-role="VEGGIE_COMPONENT"
+                                           data-calories="{{ v.calories_kcal }}" data-protein="{{ v.protein_g }}"
+                                           data-iron="{{ v.iron_mg }}" data-calcium="{{ v.calcium_mg }}" data-vitc="{{ v.vitamin_c_mg }}"
+                                           {% if v.id in selected_food_ids %}checked{% endif %}>
+                                    <label class="form-check-label small fw-semibold" for="mFood_{{ v.id }}">
+                                        {{ v.name }} <small class="text-muted d-block">({{ v.calcium_mg }}mg Ca, {{ v.iron_mg }}mg Iron)</small>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- 4. Micronutrient Booster -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+                    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-brightness-high text-info me-2"></i>4. Micronutrient Booster (Absorption Enhancer)</h5>
+                    <div class="row g-2">
+                        {% for b in boosters %}
+                        <div class="col-md-6">
+                            <div class="p-2 border rounded-3 bg-light">
+                                <div class="form-check">
+                                    <input class="form-check-input meal-food-checkbox" type="checkbox" name="foods" value="{{ b.id }}" id="mFood_{{ b.id }}"
+                                           data-name="{{ b.name }}" data-role="MICRONUTRIENT_BOOSTER"
+                                           data-calories="{{ b.calories_kcal }}" data-protein="{{ b.protein_g }}"
+                                           data-iron="{{ b.iron_mg }}" data-calcium="{{ b.calcium_mg }}" data-vitc="{{ b.vitamin_c_mg }}"
+                                           {% if b.id in selected_food_ids %}checked{% endif %}>
+                                    <label class="form-check-label small fw-semibold" for="mFood_{{ b.id }}">
+                                        {{ b.name }} <small class="text-muted d-block">({{ b.vitamin_c_mg }}mg Vit C)</small>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Interactive Live Plate & RDA Adequacy Meters -->
+            <div class="col-lg-5">
+                <div class="meal-plate-container shadow-sm mb-4 sticky-top" style="top: 80px;">
+                    <h5 class="fw-bold text-dark mb-3">Live Balanced Plate Simulation</h5>
+                    
+                    <!-- Visual Circular Plate -->
+                    <div class="meal-plate-circle">
+                        <div class="plate-quadrant quad-carb">
+                            <i class="bi bi-basket mb-1"></i>
+                            <span id="quadCarbName">Choose Cereal</span>
+                        </div>
+                        <div class="plate-quadrant quad-protein">
+                            <i class="bi bi-egg-fried mb-1"></i>
+                            <span id="quadProteinName">Choose Protein</span>
+                        </div>
+                        <div class="plate-quadrant quad-veggie">
+                            <i class="bi bi-flower1 mb-1"></i>
+                            <span id="quadVeggieName">Choose Veggie</span>
+                        </div>
+                        <div class="plate-quadrant quad-booster">
+                            <i class="bi bi-brightness-high mb-1"></i>
+                            <span id="quadBoosterName">Choose Fruit/Nut</span>
+                        </div>
+                    </div>
+
+                    <!-- Aggregate Totals -->
+                    <div class="bg-white p-3 rounded-4 border text-start mb-3">
+                        <h6 class="fw-bold text-dark mb-2">Total Nutrients per Meal</h6>
+                        <div class="row g-2 text-center">
+                            <div class="col-4"><small class="text-muted d-block">Calories</small><b id="totalCaloriesVal" class="text-dark">0 kcal</b></div>
+                            <div class="col-4"><small class="text-muted d-block">Protein</small><b id="totalProteinVal" class="text-primary">0.0 g</b></div>
+                            <div class="col-4"><small class="text-muted d-block">Iron</small><b id="totalIronVal" class="text-danger">0.0 mg</b></div>
+                            <div class="col-6 mt-2"><small class="text-muted d-block">Calcium</small><b id="totalCalciumVal" class="text-success">0 mg</b></div>
+                            <div class="col-6 mt-2"><small class="text-muted d-block">Vitamin C</small><b id="totalVitCVal" class="text-warning">0.0 mg</b></div>
+                        </div>
+                    </div>
+
+                    <!-- Live Progress Meters -->
+                    <div class="bg-white p-3 rounded-4 border text-start mb-3">
+                        <h6 class="fw-bold text-dark mb-2">Meal Target Adequacy (%)</h6>
+                        
+                        <small class="fw-semibold text-muted d-block mb-1">Calories Adequacy</small>
+                        <div class="progress mb-2" style="height: 14px;">
+                            <div class="progress-bar bg-warning" id="barCalories" style="width: 0%;">0%</div>
+                        </div>
+
+                        <small class="fw-semibold text-muted d-block mb-1">Protein Adequacy</small>
+                        <div class="progress mb-2" style="height: 14px;">
+                            <div class="progress-bar bg-primary" id="barProtein" style="width: 0%;">0%</div>
+                        </div>
+
+                        <small class="fw-semibold text-muted d-block mb-1">Iron Adequacy</small>
+                        <div class="progress" style="height: 14px;">
+                            <div class="progress-bar bg-danger" id="barIron" style="width: 0%;">0%</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-success-subtle p-3 rounded-4 border border-success-subtle text-start">
+                        <small class="fw-bold text-success d-block mb-1">
+                            <i class="bi bi-stars me-1"></i>Evidence-Based Nutrient Synergy Tip:
+                        </small>
+                        <p class="small text-dark mb-0">
+                            Pairing vitamin C-rich foods (lemon, amla, guava) with plant iron (lentils, spinach) boosts iron absorption by up to 300%.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

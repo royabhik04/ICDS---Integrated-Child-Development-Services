@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Clinical Outcome Evaluation | ICDS 2.0{% endblock %}
+{% block page_heading %}Clinical & Developmental Outcome Tracking{% endblock %}
+
+{% block content %}
+<!-- Outcome Summary Cards Row -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card stat-success">
+            <div class="stat-card-top">
+                <h6 class="stat-card-title">Clinical Recovery Rate</h6>
+                <div class="stat-card-icon"><i class="bi bi-trophy-fill"></i></div>
+            </div>
+            <div class="stat-card-value text-success">{{ recovery_rate }}%</div>
+            <div class="stat-card-subtitle text-muted">{{ improved_count }} of {{ total_outcomes }} cases improved</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card stat-primary">
+            <div class="stat-card-top">
+                <h6 class="stat-card-title">Evaluated Cases</h6>
+                <div class="stat-card-icon"><i class="bi bi-clipboard2-check-fill"></i></div>
+            </div>
+            <div class="stat-card-value">{{ total_outcomes }}</div>
+            <div class="stat-card-subtitle text-muted">Post-intervention measurements</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card stat-purple">
+            <div class="stat-card-top">
+                <h6 class="stat-card-title">CPI Contribution</h6>
+                <div class="stat-card-icon"><i class="bi bi-award-fill"></i></div>
+            </div>
+            <div class="stat-card-value text-purple">+5%</div>
+            <div class="stat-card-subtitle text-muted">Dimension weight in Centre Index</div>
+        </div>
+    </div>
+</div>
+
+<!-- Outcome Records Table -->
+<div class="content-card">
+    <div class="content-card-header flex-wrap gap-2">
+        <h5 class="content-card-title mb-0"><i class="bi bi-activity text-primary"></i>Intervention Outcome Assessments</h5>
+        <form method="get" class="d-flex gap-2">
+            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">All Recovery Outcomes</option>
+                {% for st_val, st_label in status_choices %}
+                <option value="{{ st_val }}" {% if status_filter == st_val %}selected{% endif %}>{{ st_label }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    <div class="content-card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-custom">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Beneficiary</th>
+                        <th>Centre</th>
+                        <th>Initial Baseline Condition</th>
+                        <th>Current Measurement</th>
+                        <th>Metric Delta</th>
+                        <th>Clinical Outcome Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for out in outcomes %}
+                    <tr>
+                        <td>{{ out.outcome_evaluation_date|date:"d-M-Y" }}</td>
+                        <td>
+                            <div class="fw-bold">{{ out.beneficiary.full_name }}</div>
+                            <small class="text-muted">{{ out.beneficiary.beneficiary_code }}</small>
+                        </td>
+                        <td><small>{{ out.followup_case.centre.name }}</small></td>
+                        <td><small class="text-secondary">{{ out.initial_condition }}</small></td>
+                        <td><small class="text-secondary">{{ out.current_condition }}</small></td>
+                        <td>
+                            <span class="badge {% if out.metric_delta > 0 %}bg-success-subtle text-success{% else %}bg-secondary-subtle text-secondary{% endif %}">
+                                {% if out.metric_delta > 0 %}+{% endif %}{{ out.metric_delta }} kg
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge {% if 'RECOVERED' in out.outcome_status or 'RESOLVED' in out.outcome_status %}bg-success{% elif 'IMPROVED' in out.outcome_status %}bg-info text-dark{% else %}bg-warning text-dark{% endif %}">
+                                {{ out.get_outcome_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'beneficiary_detail' out.beneficiary.id %}" class="btn btn-sm btn-outline-primary py-0 px-2">Profile</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" class="text-center py-4 text-muted">No outcome records found matching filters.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

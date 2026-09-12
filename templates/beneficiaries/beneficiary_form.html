@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Register New Beneficiary | ICDS 2.0{% endblock %}
+{% block page_heading %}Register New Beneficiary{% endblock %}
+
+{% block content %}
+<div class="content-card" style="max-width: 900px; margin: 0 auto;">
+    <div class="content-card-header">
+        <h5 class="content-card-title"><i class="bi bi-person-plus-fill text-primary"></i>Beneficiary Enrollment Form</h5>
+        <a href="{% url 'beneficiary_list' %}" class="btn btn-sm btn-outline-secondary">Cancel</a>
+    </div>
+    <div class="content-card-body p-4">
+        <form method="post">
+            {% csrf_token %}
+            <!-- Section 1: Centre & Category -->
+            <h6 class="fw-bold text-primary mb-3"><i class="bi bi-geo-alt me-1"></i>Centre & Demographic Category</h6>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Anganwadi Centre <span class="text-danger">*</span></label>
+                    <select name="centre" class="form-select" required>
+                        <option value="">-- Select Centre --</option>
+                        {% for c in centres %}
+                        <option value="{{ c.id }}">{{ c.centre_code }} - {{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Beneficiary Category <span class="text-danger">*</span></label>
+                    <select name="category" id="categorySelect" class="form-select" required>
+                        {% for cat_val, cat_label in categories %}
+                        <option value="{{ cat_val }}">{{ cat_label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Section 2: Personal Details -->
+            <h6 class="fw-bold text-primary mb-3"><i class="bi bi-person me-1"></i>Personal Information</h6>
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">First Name <span class="text-danger">*</span></label>
+                    <input type="text" name="first_name" class="form-control" required placeholder="e.g. Aarav">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Last Name</label>
+                    <input type="text" name="last_name" class="form-control" placeholder="e.g. Roy">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Date of Birth <span class="text-danger">*</span></label>
+                    <input type="date" name="date_of_birth" class="form-control" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Gender</label>
+                    <select name="gender" class="form-select">
+                        <option value="F">Female</option>
+                        <option value="M">Male</option>
+                        <option value="O">Other</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Mobile Number <span class="text-danger">*</span></label>
+                    <input type="text" name="mobile" class="form-control" required placeholder="10-digit mobile number">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Social Category</label>
+                    <select name="social_category" class="form-select">
+                        {% for soc_val, soc_label in social_categories %}
+                        <option value="{{ soc_val }}">{{ soc_label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Section 3: Family & Address -->
+            <h6 class="fw-bold text-primary mb-3"><i class="bi bi-house me-1"></i>Family & Residence Details</h6>
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Mother's Name</label>
+                    <input type="text" name="mother_name" class="form-control" placeholder="Mother's name">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Father's Name</label>
+                    <input type="text" name="father_name" class="form-control" placeholder="Father's name">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Guardian's Name</label>
+                    <input type="text" name="guardian_name" class="form-control" placeholder="Guardian if different">
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Residential Address <span class="text-danger">*</span></label>
+                    <textarea name="address" class="form-control" rows="2" required placeholder="Village, Habitation, Ward, Street address"></textarea>
+                </div>
+                <div class="col-12">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="bpl_status" id="bplCheck">
+                        <label class="form-check-label small fw-medium" for="bplCheck">
+                            Beneficiary family holds Below Poverty Line (BPL) card
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-end border-top pt-3">
+                <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold">
+                    <i class="bi bi-check-circle-fill me-1"></i>Complete Registration
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

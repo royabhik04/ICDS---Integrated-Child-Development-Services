@@ -1,0 +1,30 @@
+{% extends 'public_base.html' %}
+
+{% block title %}{{ article.title }} | ICDS 2.0{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 840px;">
+    <div class="mb-3">
+        <a href="{% url 'articles_list' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back to Articles
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 mb-4 bg-white">
+        <span class="badge bg-primary px-3 py-2 rounded-pill fw-bold w-auto align-self-start mb-2">{{ article.get_category_display }}</span>
+        <h2 class="fw-bold text-dark mb-2">{{ article.title }}</h2>
+        <div class="text-muted small mb-4">
+            <span>Published: {{ article.published_date|date:"d-M-Y" }}</span> &bull; 
+            <span>Audience: {{ article.target_audience }}</span>
+        </div>
+
+        <div class="bg-light p-3 rounded-3 border-start border-4 border-primary mb-4">
+            <p class="mb-0 fw-medium text-secondary">{{ article.summary }}</p>
+        </div>
+
+        <div class="article-content leading-relaxed text-secondary mb-4">
+            {{ article.content_html|safe }}
+        </div>
+    </div>
+</div>
+{% endblock %}

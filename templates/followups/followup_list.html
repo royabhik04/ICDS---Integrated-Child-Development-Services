@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Closed-Loop Follow-up Cases | ICDS 2.0{% endblock %}
+{% block page_heading %}Closed-Loop Case Management & Follow-ups{% endblock %}
+
+{% block content %}
+<div class="content-card">
+    <div class="content-card-header flex-wrap gap-2">
+        <h5 class="content-card-title mb-0"><i class="bi bi-clipboard2-pulse-fill text-primary"></i>Active Follow-up Cases</h5>
+        <form method="get" class="d-flex flex-wrap gap-2">
+            <select name="priority" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">All Priorities</option>
+                {% for pr_val, pr_label in priority_choices %}
+                <option value="{{ pr_val }}" {% if selected_priority == pr_val %}selected{% endif %}>{{ pr_label }}</option>
+                {% endfor %}
+            </select>
+
+            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">All Statuses</option>
+                {% for st_val, st_label in status_choices %}
+                <option value="{{ st_val }}" {% if selected_status == st_val %}selected{% endif %}>{{ st_label }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    <div class="content-card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-custom">
+                <thead>
+                    <tr>
+                        <th>Case Code</th>
+                        <th>Beneficiary</th>
+                        <th>Centre</th>
+                        <th>Reason for Intervention</th>
+                        <th>Target Date</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for case in cases %}
+                    <tr>
+                        <td><span class="badge bg-light text-dark border">{{ case.case_code }}</span></td>
+                        <td>
+                            <div class="fw-bold">{{ case.beneficiary.full_name }}</div>
+                            <small class="text-muted">{{ case.beneficiary.get_category_display }}</small>
+                        </td>
+                        <td><small>{{ case.centre.name }}</small></td>
+                        <td>
+                            <small class="text-secondary d-inline-block text-truncate" style="max-width: 200px;">
+                                {{ case.reason }}
+                            </small>
+                        </td>
+                        <td class="fw-semibold">{{ case.target_date|date:"d-M-Y" }}</td>
+                        <td>
+                            <span class="badge {% if case.priority == 'CRITICAL' %}bg-danger{% elif case.priority == 'HIGH' %}bg-warning text-dark{% else %}bg-info text-dark{% endif %}">
+                                {{ case.priority }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge {% if case.status == 'VERIFIED_RESOLVED' %}bg-success{% elif case.status == 'VISIT_COMPLETED' %}bg-info text-dark{% else %}bg-secondary{% endif %}">
+                                {{ case.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'followup_detail' case.id %}" class="btn btn-sm btn-primary py-0 px-2">Manage Case</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" class="text-center py-4 text-muted">No follow-up cases found matching filters.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

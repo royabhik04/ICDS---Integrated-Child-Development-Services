@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Child Growth Monitoring & Z-Scores | ICDS 2.0{% endblock %}
+{% block page_heading %}Child Growth Monitoring (WHO Z-Score Standard){% endblock %}
+
+{% block content %}
+<div class="content-card">
+    <div class="content-card-header flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <h5 class="content-card-title mb-0"><i class="bi bi-graph-up-arrow text-primary"></i>Growth Monitoring Log</h5>
+            <a href="{% url 'growth_create' %}" class="btn btn-sm btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>Record Measurement
+            </a>
+        </div>
+
+        <form method="get" class="d-flex gap-2">
+            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">All Nutrition Statuses</option>
+                {% for st_val, st_label in status_choices %}
+                <option value="{{ st_val }}" {% if status_filter == st_val %}selected{% endif %}>{{ st_label }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    <div class="content-card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-custom">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Child Name & Code</th>
+                        <th>Age (mo)</th>
+                        <th>Weight (kg)</th>
+                        <th>Height (cm)</th>
+                        <th>MUAC (mm)</th>
+                        <th>WFA Z-Score</th>
+                        <th>WFH Z-Score</th>
+                        <th>Nutrition Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rec in records %}
+                    <tr>
+                        <td>{{ rec.measurement_date|date:"d-M-Y" }}</td>
+                        <td>
+                            <div class="fw-bold">{{ rec.child.beneficiary.full_name }}</div>
+                            <small class="text-muted">{{ rec.child.beneficiary.beneficiary_code }}</small>
+                        </td>
+                        <td>{{ rec.age_in_months_at_measurement }}m</td>
+                        <td class="fw-bold">{{ rec.weight_kg }}</td>
+                        <td>{{ rec.height_cm }}</td>
+                        <td>{{ rec.muac_mm|default:'-' }}</td>
+                        <td><span class="badge bg-light text-dark border">{{ rec.wfa_zscore|default:'-' }}</span></td>
+                        <td><span class="badge bg-light text-dark border">{{ rec.wfh_zscore|default:'-' }}</span></td>
+                        <td>
+                            <span class="badge {% if rec.overall_status == 'SAM' %}badge-sam{% elif rec.overall_status == 'MAM' %}badge-mam{% else %}badge-normal{% endif %}">
+                                {{ rec.get_overall_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'beneficiary_detail' rec.child.beneficiary.id %}" class="btn btn-sm btn-outline-primary py-0 px-2">Profile</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="10" class="text-center py-4 text-muted">No growth records found matching filters.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

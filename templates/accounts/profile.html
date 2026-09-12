@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}User Profile & Jurisdiction | ICDS 2.0{% endblock %}
+{% block page_heading %}User Profile & Operational Jurisdiction{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- User Overview & Jurisdiction Card -->
+    <div class="col-lg-4">
+        <div class="content-card">
+            <div class="content-card-body text-center p-4">
+                <div class="user-avatar mx-auto mb-3" style="width: 72px; height: 72px; font-size: 1.75rem;">
+                    {{ user_obj.first_name|default:user_obj.username|slice:":1"|upper }}
+                </div>
+                <h5 class="fw-bold mb-1">{{ user_obj.get_full_name|default:user_obj.username }}</h5>
+                <span class="badge bg-primary px-3 py-2 rounded-pill mb-3">{{ user_obj.get_role_display }}</span>
+
+                <div class="text-start bg-light p-3 rounded-3 mt-2">
+                    <div class="small fw-bold text-uppercase text-secondary mb-2">Jurisdiction Scope</div>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-geo-alt-fill text-danger"></i>
+                        <span class="small fw-medium">{{ user_obj.jurisdiction_display }}</span>
+                    </div>
+                    {% if user_obj.centre %}
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <i class="bi bi-building text-primary"></i>
+                        <span class="small">Centre: <b>{{ user_obj.centre.name }}</b></span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-hash text-muted"></i>
+                        <span class="small text-muted">Code: {{ user_obj.centre.centre_code }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Form -->
+    <div class="col-lg-8">
+        <div class="content-card">
+            <div class="content-card-header">
+                <h5 class="content-card-title"><i class="bi bi-person-lines-fill text-primary"></i>Personal & Contact Details</h5>
+            </div>
+            <div class="content-card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">First Name</label>
+                            <input type="text" name="first_name" class="form-control" value="{{ user_obj.first_name }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Last Name</label>
+                            <input type="text" name="last_name" class="form-control" value="{{ user_obj.last_name }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Official Email</label>
+                            <input type="email" name="email" class="form-control" value="{{ user_obj.email }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Mobile Number</label>
+                            <input type="text" name="mobile" class="form-control" value="{{ user_obj.mobile|default:'' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Designation</label>
+                            <input type="text" name="designation" class="form-control" value="{{ user_obj.designation|default:'' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Employee / Staff ID</label>
+                            <input type="text" class="form-control" value="{{ user_obj.employee_id|default:'N/A' }}" disabled>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 text-end">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check-lg me-1"></i>Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

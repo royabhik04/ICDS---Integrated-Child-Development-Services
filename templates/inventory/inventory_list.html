@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Inventory & Stock Ledger | ICDS 2.0{% endblock %}
+{% block page_heading %}Inventory & Stock Balance Ledger{% endblock %}
+
+{% block content %}
+<div class="content-card">
+    <div class="content-card-header flex-wrap gap-2">
+        <h5 class="content-card-title mb-0"><i class="bi bi-box-seam-fill text-primary"></i>Centre Stock Balances</h5>
+        <form method="get" class="d-flex gap-2">
+            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">All Stock Statuses</option>
+                {% for st_val, st_label in status_choices %}
+                <option value="{{ st_val }}" {% if status_filter == st_val %}selected{% endif %}>{{ st_label }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    <div class="content-card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-custom">
+                <thead>
+                    <tr>
+                        <th>Item Name</th>
+                        <th>Category</th>
+                        <th>Centre</th>
+                        <th>Current Stock</th>
+                        <th>Minimum Stock Level</th>
+                        <th>Status</th>
+                        <th>Last Restocked</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td class="fw-bold">{{ item.item_name }}</td>
+                        <td><small>{{ item.get_category_display }}</small></td>
+                        <td><small>{{ item.centre.name }}</small></td>
+                        <td class="fw-bold fs-6">{{ item.current_stock }} {{ item.unit }}</td>
+                        <td>{{ item.minimum_stock }} {{ item.unit }}</td>
+                        <td>
+                            <span class="badge {% if item.status == 'ADEQUATE' %}bg-success{% elif item.status == 'LOW_STOCK' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                {{ item.get_status_display }}
+                            </span>
+                        </td>
+                        <td><small>{{ item.last_restocked_date|date:"d-M-Y"|default:'-' }}</small></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center py-4 text-muted">No inventory items found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'public_base.html' %}
+
+{% block title %}Healthy Regional Recipes | ICDS 2.0{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Nutritious Regional Recipes</h2>
+            <p class="text-muted small mb-0">Low-cost, locally available, nutrient-dense preparations for infants, toddlers, pregnant mothers, and families.</p>
+        </div>
+        <form method="get" class="d-flex gap-2">
+            <select name="age_group" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">All Age Groups & Target Audiences</option>
+                {% for ag_val, ag_label in age_group_choices %}
+                <option value="{{ ag_val }}" {% if selected_age_group == ag_val %}selected{% endif %}>{{ ag_label }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    <div class="row g-4">
+        {% for recipe in recipes %}
+        <div class="col-md-6 col-lg-4">
+            <div class="content-card h-100 mb-0 d-flex flex-column">
+                <div class="p-4 bg-primary bg-opacity-10 border-bottom">
+                    <span class="badge bg-primary mb-2">{{ recipe.get_age_group_suitability_display }}</span>
+                    <h5 class="fw-bold text-dark mb-1">{{ recipe.title }}</h5>
+                    <div class="small text-muted">
+                        <i class="bi bi-clock me-1"></i>{{ recipe.preparation_time_mins }} mins &bull; 
+                        <i class="bi bi-fire me-1 text-warning"></i>{{ recipe.calories_per_portion }} kcal &bull; 
+                        <span class="text-primary fw-semibold">{{ recipe.protein_per_portion_g }}g Prot</span>
+                    </div>
+                </div>
+                <div class="content-card-body flex-grow-1">
+                    <p class="small text-secondary mb-3">{{ recipe.description }}</p>
+                    <div class="bg-light p-2 rounded small text-dark mb-3">
+                        <i class="bi bi-stars text-warning me-1"></i><b>Highlights:</b> {{ recipe.nutrition_highlights }}
+                    </div>
+                </div>
+                <div class="p-3 bg-light border-top text-center">
+                    <a href="{% url 'recipe_detail' recipe.id %}" class="btn btn-sm btn-outline-primary w-100">
+                        View Cooking Method & Ingredients &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5 text-muted">
+            <p>No recipes found matching criteria.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

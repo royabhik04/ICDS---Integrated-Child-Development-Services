@@ -1,0 +1,47 @@
+{% extends 'public_base.html' %}
+
+{% block title %}{{ recipe.title }} - Healthy Recipe | ICDS 2.0{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 800px;">
+    <div class="mb-3">
+        <a href="{% url 'healthy_recipes' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back to Recipes Catalog
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+        <span class="badge bg-primary px-3 py-2 rounded-pill fw-bold w-auto align-self-start mb-2">
+            {{ recipe.get_age_group_suitability_display }}
+        </span>
+        <h2 class="fw-bold text-dark mb-2">{{ recipe.title }}</h2>
+        <p class="text-secondary">{{ recipe.description }}</p>
+
+        <!-- Quick Summary Bar -->
+        <div class="row g-2 text-center p-3 bg-light rounded-3 mb-4">
+            <div class="col-3"><small class="text-muted d-block">Cook Time</small><b>{{ recipe.preparation_time_mins }} mins</b></div>
+            <div class="col-3"><small class="text-muted d-block">Calories</small><b>{{ recipe.calories_per_portion }} kcal</b></div>
+            <div class="col-3"><small class="text-muted d-block">Protein</small><b class="text-primary">{{ recipe.protein_per_portion_g }} g</b></div>
+            <div class="col-3"><small class="text-muted d-block">Iron</small><b class="text-danger">{{ recipe.iron_per_portion_mg }} mg</b></div>
+        </div>
+
+        <div class="mb-4">
+            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-card-checklist text-primary me-2"></i>Ingredients & Proportions</h5>
+            <div class="p-3 bg-light rounded-3">
+                <pre class="mb-0" style="font-family: inherit; white-space: pre-wrap;">{{ recipe.ingredients }}</pre>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-fire text-warning me-2"></i>Preparation Steps</h5>
+            <div class="p-3 bg-light rounded-3">
+                <pre class="mb-0" style="font-family: inherit; white-space: pre-wrap;">{{ recipe.preparation_steps }}</pre>
+            </div>
+        </div>
+
+        <div class="bg-success-subtle p-3 rounded-3 border border-success-subtle small">
+            <b>Nutritional Significance:</b> {{ recipe.nutrition_highlights }} &bull; Source: {{ recipe.source }}
+        </div>
+    </div>
+</div>
+{% endblock %}
