@@ -25,21 +25,20 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     // Initialize Leaflet Map centered over India / demo coordinates
-    const map = L.map('gisMap').setView([22.5726, 88.3639], 10);
+    const map = L.map('gisMap').setView([22.5726, 88.3639], 11);
 
-    // OpenStreetMap Tile Layer
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-        maxZoom: 18
+    // Reliable & High-Performance Basemap (CartoDB Voyager - OpenStreetMap data without 403 blocks)
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank">CARTO</a>',
+        subdomains: 'abcd',
+        maxZoom: 20
     }).addTo(map);
 
     // Fetch GeoJSON Markers
     fetch("{% url 'gis_centres_geojson' %}")
         .then(response => response.json())
         .then(data => {
-            const markers = [];
-            
-            L.geoJSON(data, {
+            const geojsonLayer = L.geoJSON(data, {
                 pointToLayer: function (feature, latlng) {
                     const grade = feature.properties.grade;
                     let markerColor = '#10b981';
@@ -79,6 +78,13 @@ document.addEventListener('DOMContentLoaded', function () {
                     layer.bindPopup(popupContent);
                 }
             }).addTo(map);
+
+            if (data.features && data.features.length > 0) {
+                const bounds = geojsonLayer.getBounds();
+                if (bounds.isValid()) {
+                    map.fitBounds(bounds, { padding: [50, 50], maxZoom: 14 });
+                }
+            }
         })
         .catch(err => console.error("Error loading GIS GeoJSON:", err));
 });
