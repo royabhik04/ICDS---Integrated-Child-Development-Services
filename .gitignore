@@ -6,14 +6,8 @@
 .env.*
 !.env.sample
 
-# Info & Documentation Files
+# Info & Scratch Files
 info.txt
-*.md
-README.md
-readme.md
-SETUP.md
-requirements.txt
-requirement.txt
 
 # API Keys & Sensitive Secrets
 *.key

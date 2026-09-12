@@ -1,0 +1,26 @@
+databases:
+  - name: icds-postgres-db
+    plan: free
+    databaseName: icds_db
+    user: icds_user
+
+services:
+  - type: web
+    name: icds-2-0-platform
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn config.wsgi:application"
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: PYTHON_VERSION
+        value: "3.12.0"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: icds-postgres-db
+          property: connectionString
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com,127.0.0.1,localhost"
