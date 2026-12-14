@@ -359,34 +359,36 @@ class Command(BaseCommand):
 
         # 8. Growth Measurements & Automated Alerts
         today = timezone.now().date()
-        g1 = GrowthRecord.objects.create(
-            child=ch1,
-            measurement_date=today - datetime.timedelta(days=5),
-            age_in_months_at_measurement=24,
-            weight_kg=Decimal('12.20'),
-            height_cm=Decimal('87.5'),
-            muac_mm=Decimal('135.0'),
-            wfa_zscore=Decimal('0.05'),
-            hfa_zscore=Decimal('0.10'),
-            wfh_zscore=Decimal('0.00'),
-            overall_status='NORMAL',
-            recorded_by=aww_user,
-        )
+        if not GrowthRecord.objects.filter(child=ch1).exists():
+            GrowthRecord.objects.create(
+                child=ch1,
+                measurement_date=today - datetime.timedelta(days=5),
+                age_in_months_at_measurement=24,
+                weight_kg=Decimal('12.20'),
+                height_cm=Decimal('87.5'),
+                muac_mm=Decimal('135.0'),
+                wfa_zscore=Decimal('0.05'),
+                hfa_zscore=Decimal('0.10'),
+                wfh_zscore=Decimal('0.00'),
+                overall_status='NORMAL',
+                recorded_by=aww_user,
+            )
 
-        g2_sam = GrowthRecord.objects.create(
-            child=ch2_sam,
-            measurement_date=today - datetime.timedelta(days=3),
-            age_in_months_at_measurement=12,
-            weight_kg=Decimal('6.40'), # Low weight -> SAM
-            height_cm=Decimal('70.2'),
-            muac_mm=Decimal('112.0'), # < 115mm = SAM
-            wfa_zscore=Decimal('-3.40'),
-            hfa_zscore=Decimal('-2.10'),
-            wfh_zscore=Decimal('-3.20'),
-            overall_status='SAM',
-            recorded_by=aww_user,
-            remarks='Severe wasting and mid-arm circumference deficit.',
-        )
+        if not GrowthRecord.objects.filter(child=ch2_sam).exists():
+            GrowthRecord.objects.create(
+                child=ch2_sam,
+                measurement_date=today - datetime.timedelta(days=3),
+                age_in_months_at_measurement=12,
+                weight_kg=Decimal('6.40'), # Low weight -> SAM
+                height_cm=Decimal('70.2'),
+                muac_mm=Decimal('112.0'), # < 115mm = SAM
+                wfa_zscore=Decimal('-3.40'),
+                hfa_zscore=Decimal('-2.10'),
+                wfh_zscore=Decimal('-3.20'),
+                overall_status='SAM',
+                recorded_by=aww_user,
+                remarks='Severe wasting and mid-arm circumference deficit.',
+            )
 
         # 9. Risk Alerts, Follow-ups, and Clinical Outcomes
         alert_sam, _ = RiskAlert.objects.get_or_create(

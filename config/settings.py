@@ -112,11 +112,13 @@ DB_ENGINE = os.getenv('DB_ENGINE', 'sqlite3').lower()
 if DATABASE_URL:
     try:
         import dj_database_url
+        requires_ssl = '.render.com' in DATABASE_URL and 'sslmode=' not in DATABASE_URL
         DATABASES = {
             'default': dj_database_url.config(
                 default=DATABASE_URL,
                 conn_max_age=600,
                 conn_health_checks=True,
+                ssl_require=requires_ssl,
             )
         }
     except ImportError:

@@ -54,7 +54,7 @@ If you want to configure the services manually:
    - **Language**: `Python`
    - **Branch**: `main`
    - **Build Command**: `./build.sh`
-   - **Start Command**: `gunicorn config.wsgi:application`
+   - **Start Command**: `python manage.py migrate && python manage.py seed_demo_data && gunicorn config.wsgi:application`
    - **Plan**: `Free`
 4. Under **Environment Variables**, add:
    | Key | Value | Notes |
